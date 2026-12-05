@@ -111,3 +111,13 @@ textarea.input { padding: $space-2 $space-3; min-height: 72px; }
 .emptyTitle { margin: 0 0 $space-1; font-size: $font-lg; font-weight: $weight-semibold; color: $color-text; }
 .errorBar { display: flex; align-items: center; justify-content: space-between; gap: $space-3; padding: $space-3 $space-4; background: $status-red-bg; color: $status-red-fg; border: 1px solid $status-red-fg; border-radius: $radius-md; margin-bottom: $space-4; }
 .notice { padding: $space-2 $space-4; background: $status-amber-bg; color: $status-amber-fg; border-radius: $radius-md; font-size: $font-sm; margin-bottom: $space-4; }
+
+// ---- pagination
+.pager { display: flex; align-items: center; justify-content: space-between; gap: $space-3; flex-wrap: wrap; margin-top: $space-3; padding-top: $space-3; border-top: 1px solid $color-border; }
+.pagerSummary { font-size: $font-sm; color: $color-text-muted; }
+.pagerButtons { display: flex; align-items: center; gap: $space-2; }
+.pagerNumber { min-width: 28px; min-height: 28px; padding: 0 $space-2; font: inherit; font-size: $font-sm; font-weight: $weight-semibold; color: $color-text; background: rgba(255, 255, 255, 0.85); border: 1px solid $glass-border; border-radius: $radius-md; cursor: pointer;
+  &:hover { background: $color-accent-soft; }
+  &:focus-visible { @include focus-ring; }
+}
+.pagerCurrent { background: linear-gradient(135deg, $color-accent, $color-accent-end); color: #ffffff; border-color: transparent; &:hover { background: $color-accent-hover; } }

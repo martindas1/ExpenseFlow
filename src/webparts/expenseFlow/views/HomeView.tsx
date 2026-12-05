@@ -1,14 +1,16 @@
 import * as React from 'react';
-import { Button, Card, DataTable, EmptyState, ErrorBar, IColumn, KpiTile, Skeleton, StatusChip } from '../components/common';
+import { Button, Card, DataTable, EmptyState, ErrorBar, IColumn, KpiTile, Pagination, Skeleton, StatusChip } from '../components/common';
 import { useRole } from '../context/AppContext';
 import { useExpenseData, useMoney } from '../context/ExpenseDataContext';
 import { useNav } from '../context/NavContext';
 import { IExpense } from '../models/types';
 import { HOME_BUCKETS, bucketOf } from '../utils/summaries';
 import { formatDate } from '../utils/format';
+import { pageSlice } from '../utils/paging';
 import styles from './views.module.scss';
 
-const RECENT_COUNT = 8;
+/** Rows per page on Home: small enough that the screen does not scroll. */
+export const HOME_PAGE_SIZE = 5;
 
 export function expenseColumns(money: (n: number) => string): Array<IColumn<IExpense>> {
   return [
@@ -30,7 +32,9 @@ const HomeView: React.FC = () => {
     () => data.expenses.filter((e) => !!e.employee && e.employee.id === access.userId),
     [data.expenses, access.userId]
   );
-  const recent = mine.slice(0, RECENT_COUNT);
+  const [page, setPage] = React.useState(1);
+  const view = pageSlice(mine, page, HOME_PAGE_SIZE);
+  const recent = view.rows;
 
   return (
     <div className={styles.page}>
@@ -72,6 +76,7 @@ const HomeView: React.FC = () => {
             rowLabel={(e) => 'Open expense ' + (e.merchant || e.title)}
           />
         )}
+        {!data.loading && <Pagination page={view.page} pages={view.pages} from={view.from} to={view.to} total={view.total} onPage={setPage} label="recent expenses" />}
       </Card>
     </div>
   );
