@@ -5,7 +5,7 @@ import * as axe from 'axe-core';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../testing/harness';
-import { USERS } from '../testing/seed';
+import { USERS, buildSite } from '../testing/seed';
 
 // eslint-disable-next-line @rushstack/no-new-null -- the DOM getContext signature returns null
 HTMLCanvasElement.prototype.getContext = (): null => null; // jsdom has no canvas; axe probes it
@@ -128,5 +128,30 @@ describe('accessibility (axe in jsdom; colour contrast is not checkable here)', 
     await screen.findByRole('form', { name: 'New expense' });
     expect(await audit(document.body)).toEqual([]);
     expect(app.site).toBeDefined();
+  });
+});
+
+describe('Home paging', () => {
+  it('shows 5 expenses per page with Previous / Next, and nothing when they all fit', async () => {
+    const site = buildSite();
+    for (let i = 0; i < 4; i++) {
+      site.seed('Expenses', [{ Title: 'Extra ' + i, Merchant: 'Extra ' + i, ExpenseDate: new Date(2026, 0, 10 + i).toISOString(), Amount: 10, TaxAmount: 0, ExpenseStatus: 'Draft', EmployeeId: USERS.erin, CategoryId: 1, ReceiptStatus: 'Not Required', PolicyStatus: 'Compliant' }]);
+    }
+    await renderApp(USERS.erin, { site });
+    const table = await screen.findByRole('table', { name: 'Recent expenses' });
+    await waitFor(() => expect(within(table).getAllByRole('row').length).toBe(6)); // header + 5
+    expect(screen.getByText('Showing 1-5 of 8')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Next page of recent expenses' }));
+    await waitFor(() => expect(within(screen.getByRole('table', { name: 'Recent expenses' })).getAllByRole('row').length).toBe(4)); // header + 3
+    expect(screen.getByText('Showing 6-8 of 8')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Next page of recent expenses' }) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Previous page of recent expenses' }));
+    await screen.findByText('Showing 1-5 of 8');
+  });
+
+  it('shows no pager when there are 5 or fewer', async () => {
+    await renderApp(USERS.erin); // Erin has 4
+    await screen.findByRole('table', { name: 'Recent expenses' });
+    expect(screen.queryByRole('navigation', { name: /Pagination/ })).toBeNull();
   });
 });

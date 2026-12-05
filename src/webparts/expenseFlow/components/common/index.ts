@@ -5,3 +5,4 @@ export * from './Dialog';
 export * from './FormField';
 export * from './FileUpload';
 export * from './Toast';
+export * from './Pagination';
