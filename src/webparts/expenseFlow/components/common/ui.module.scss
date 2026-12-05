@@ -9,10 +9,10 @@
 .kpiLabel { font-size: $font-sm; color: $color-text-muted; }
 .kpiValue { font-size: $font-2xl; font-weight: $weight-semibold; color: $color-text; line-height: 1.15; }
 .kpiSub { font-size: $font-sm; color: $color-text-muted; }
-.kpi:nth-child(4n + 1) { background: $tint-blue; border-color: transparent; }
-.kpi:nth-child(4n + 2) { background: $tint-green; border-color: transparent; }
-.kpi:nth-child(4n + 3) { background: $tint-amber; border-color: transparent; }
-.kpi:nth-child(4n + 4) { background: $tint-rose; border-color: transparent; }
+.kpi:nth-child(4n + 1) { background: $tint-purple; }
+.kpi:nth-child(4n + 2) { background: $tint-blue; }
+.kpi:nth-child(4n + 3) { background: $tint-rose; }
+.kpi:nth-child(4n + 4) { background: $tint-amber; }
 .kpiCompact { padding: $space-2 $space-3; box-shadow: none; .kpiValue { font-size: $font-xl; } .kpiLabel, .kpiSub { font-size: $font-xs; } }
 
 // ---- button
@@ -24,8 +24,8 @@
   &:focus-visible { @include focus-ring; }
   &:disabled, &[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 }
-.primary { background: $color-accent; color: #ffffff; &:hover:not(:disabled) { background: $color-accent-hover; } }
-.secondary { background: $color-surface; color: $color-text; border-color: $color-border; &:hover:not(:disabled) { background: $color-bg; } }
+.primary { background: linear-gradient(135deg, $color-accent, $color-accent-end); color: #ffffff; box-shadow: 0 4px 12px rgba(98, 70, 234, 0.3); &:hover:not(:disabled) { background: $color-accent-hover; } }
+.secondary { background: rgba(255, 255, 255, 0.85); color: $color-text; border-color: $glass-border; &:hover:not(:disabled) { background: $color-bg; } }
 .ghost { background: transparent; color: $color-accent; &:hover:not(:disabled) { background: $color-accent-soft; } }
 .danger { background: #b42318; color: #ffffff; &:hover:not(:disabled) { background: #912018; } }
 .small { min-height: 28px; padding: 0 $space-3; font-size: $font-sm; }

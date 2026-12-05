@@ -1,30 +1,38 @@
 // ExpenseFlow design tokens. Every colour, space, type size, radius and shadow used by the app
 // comes from here. Import with: @import '../../styles/tokens';
 
-// ---- colour (soft blue "Finora" theme: white cards on a pale blue page, one blue accent)
-$color-sidebar: #ffffff;          // floating white sidebar card
-$color-sidebar-hover: #f0f5ff;
-$color-sidebar-text: #33415c;     // 9:1 on white
-$color-sidebar-muted: #566581;    // 6:1 on white
-$color-accent: #2563eb;           // the one blue accent (white on it: 5.2:1)
-$color-accent-hover: #1d4ed8;
-$color-accent-soft: #e6efff;
-$color-bg: #f2f6fc;               // pale blue page
-$color-surface: #ffffff;
-$color-border: #e3e9f3;
-$color-text: #16233b;             // 15:1 on surface
-$color-text-muted: #54627d;       // 6:1 on surface
+// ---- colour ("glass" theme: frosted white panels over a soft peach / lavender / sky gradient, one purple accent)
+$bg-gradient: linear-gradient(135deg, #ffd9c2 0%, #d6ccff 48%, #c3d8ff 100%);
+$glass-bg: rgba(255, 255, 255, 0.62);       // panels: text on this stays >= 5:1 over the darkest part of the gradient
+$glass-strong: rgba(255, 255, 255, 0.8);    // header, dialogs-adjacent surfaces
+$glass-border: rgba(255, 255, 255, 0.75);
+$glass-blur: blur(16px) saturate(1.4);
+
+$color-sidebar: $glass-bg;
+$color-sidebar-hover: rgba(255, 255, 255, 0.7);
+$color-sidebar-text: #2c2760;     // 10:1+ on the panel
+$color-sidebar-muted: #55507a;    // 6:1 on the panel
+$color-accent: #6246ea;           // the one purple accent (white on it: 5.9:1)
+$color-accent-end: #7048e8;       // gradient end for primary buttons (white on it: 5.5:1)
+$color-accent-hover: #4b30c4;
+$color-accent-soft: #ece8ff;
+$color-bg: #f1eeff;               // solid fallback / row hover
+$color-surface: #ffffff;          // inputs, dialogs
+$color-border: rgba(120, 100, 200, 0.18);
+$color-text: #1b1745;             // 14:1 on the panels
+$color-text-muted: #55507a;       // 5.8:1 on the panels
 $color-focus: #0b57d0;
 
-// pastel tints for the KPI tiles (text on them stays $color-text / $color-text-muted)
-$tint-blue: #e8f0ff;
-$tint-green: #e3f6ee;
-$tint-amber: #fff3dc;
-$tint-rose: #ffe8ec;
+// translucent tints for the KPI tiles (text on them stays $color-text / $color-text-muted, >= 5.1:1)
+$tint-blue: linear-gradient(135deg, rgba(196, 218, 255, 0.9), rgba(255, 255, 255, 0.55));
+$tint-green: linear-gradient(135deg, rgba(205, 240, 226, 0.9), rgba(255, 255, 255, 0.55));
+$tint-amber: linear-gradient(135deg, rgba(255, 233, 200, 0.9), rgba(255, 255, 255, 0.55));
+$tint-rose: linear-gradient(135deg, rgba(255, 208, 204, 0.9), rgba(255, 255, 255, 0.55));
+$tint-purple: linear-gradient(135deg, rgba(214, 204, 255, 0.9), rgba(255, 255, 255, 0.55));
 
 // status palette: text colour is always dark enough for 4.5:1 on its own background
 $status-grey-bg: #eceeed;     $status-grey-fg: #3f4a46;
-$status-blue-bg: #e1ecff;     $status-blue-fg: #0a4a8f;
+$status-blue-bg: #dde9ff;     $status-blue-fg: #0a4a8f;
 $status-amber-bg: #fff1cc;    $status-amber-fg: #6b4a00;
 $status-green-bg: #dff3e8;    $status-green-fg: #0d5c3b;
 $status-teal-fg: #0b5d63;
@@ -52,12 +60,12 @@ $weight-regular: 400;
 $weight-semibold: 600;
 
 // ---- shape
-$radius-md: 10px;
-$radius-lg: 16px;
-$radius-xl: 20px;
+$radius-md: 12px;
+$radius-lg: 20px;
+$radius-xl: 24px;
 $radius-pill: 999px;
-$shadow-card: 0 1px 2px rgba(37, 70, 140, 0.05), 0 4px 14px rgba(37, 70, 140, 0.06);
-$shadow-raised: 0 8px 24px rgba(37, 70, 140, 0.16);
+$shadow-card: 0 8px 28px rgba(98, 70, 234, 0.12), 0 1px 2px rgba(98, 70, 234, 0.06);
+$shadow-raised: 0 12px 32px rgba(98, 70, 234, 0.22);
 
 // ---- layout
 $sidebar-width: 232px;
@@ -71,9 +79,16 @@ $breakpoint-narrow: 700px;
   outline-offset: 2px;
 }
 
+@mixin glass($bg: $glass-bg) {
+  background: $bg;
+  border: 1px solid $glass-border;
+  -webkit-backdrop-filter: $glass-blur;
+  backdrop-filter: $glass-blur;
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { background: $color-surface; }
+}
+
 @mixin card {
-  background: $color-surface;
-  border: 1px solid $color-border;
+  @include glass;
   border-radius: $radius-lg;
   box-shadow: $shadow-card;
 }

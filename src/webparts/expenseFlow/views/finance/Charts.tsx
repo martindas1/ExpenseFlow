@@ -7,7 +7,7 @@ import { ISlice, IMonthlySeries } from '../../utils/finance';
 import styles from './finance.module.scss';
 
 /** Distinct hues; the legend always carries label + value, so colour is never the only cue. */
-const PALETTE = ['#2563eb', '#12805c', '#b26a00', '#7c5cd6', '#d92d20', '#0f766e', '#5b6b84'];
+const PALETTE = ['#6246ea', '#1f6fd1', '#c2306b', '#b45309', '#0f766e', '#7c5cd6', '#5b6b84'];
 export const colourFor = (i: number): string => PALETTE[i % PALETTE.length];
 
 const percent = (value: number, total: number): string => (total > 0 ? Math.round((value / total) * 100) + '%' : '0%');
@@ -22,7 +22,7 @@ export const DonutChart: React.FC<{ label: string; slices: ReadonlyArray<ISlice>
     <div className={styles.donutWrap}>
       <svg className={styles.donut} viewBox="0 0 160 160" role="img" aria-label={summary}>
         <g transform="rotate(-90 80 80)">
-          <circle cx="80" cy="80" r={r} fill="none" stroke="#e3e9f3" strokeWidth="22" />
+          <circle cx="80" cy="80" r={r} fill="none" stroke="#e4def9" strokeWidth="22" />
           {total > 0 && slices.map((s, i) => {
             const len = (s.value / total) * c;
             const el = <circle key={s.label} cx="80" cy="80" r={r} fill="none" stroke={colourFor(i)} strokeWidth="22" strokeDasharray={len + ' ' + (c - len)} strokeDashoffset={-offset} />;
@@ -54,8 +54,8 @@ export const BarList: React.FC<{ label: string; slices: ReadonlyArray<ISlice>; m
         <li key={s.label}>
           <div className={styles.barHead}><span>{s.label}</span><span className={styles.barValue}>{money(s.value)}</span></div>
           <svg className={styles.barSvg} viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <rect x="0" y="0" width="100" height="10" rx="2" fill="#e3e9f3" />
-            <rect x="0" y="0" width={max > 0 ? Math.max(1, (s.value / max) * 100) : 0} height="10" rx="2" fill="#2563eb" />
+            <rect x="0" y="0" width="100" height="10" rx="2" fill="#e4def9" />
+            <rect x="0" y="0" width={max > 0 ? Math.max(1, (s.value / max) * 100) : 0} height="10" rx="2" fill="#6246ea" />
           </svg>
         </li>
       ))}
@@ -73,8 +73,8 @@ export const Sparkline: React.FC<{ label: string; values: ReadonlyArray<number>;
   return (
     <div>
       <svg className={styles.spark} viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label={label + ': ' + values.join(', ')}>
-        <polyline points={pts} fill="none" stroke="#2563eb" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        <circle cx={lastX} cy={lastY} r="2" fill="#2563eb" />
+        <polyline points={pts} fill="none" stroke="#6246ea" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <circle cx={lastX} cy={lastY} r="2" fill="#6246ea" />
       </svg>
       <div className={styles.sparkCaption}>{caption}</div>
     </div>
@@ -90,8 +90,8 @@ export const MonthlyLineChart: React.FC<{ series: IMonthlySeries; money: (n: num
   const data = {
     labels: series.labels,
     datasets: [
-      { label: 'Submitted', data: series.submitted, borderColor: '#2563eb', backgroundColor: '#2563eb', pointStyle: 'circle', pointRadius: 4, tension: 0.25 },
-      { label: 'Reimbursed', data: series.reimbursed, borderColor: '#12805c', backgroundColor: '#12805c', borderDash: [6, 4], pointStyle: 'triangle', pointRadius: 5, tension: 0.25 }
+      { label: 'Submitted', data: series.submitted, borderColor: '#6246ea', backgroundColor: '#6246ea', pointStyle: 'circle', pointRadius: 4, tension: 0.25 },
+      { label: 'Reimbursed', data: series.reimbursed, borderColor: '#c2306b', backgroundColor: '#c2306b', borderDash: [6, 4], pointStyle: 'triangle', pointRadius: 5, tension: 0.25 }
     ]
   };
   const options = {

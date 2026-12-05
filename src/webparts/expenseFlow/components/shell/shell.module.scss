@@ -4,18 +4,18 @@
 .scope { font-family: $font-family; font-size: $font-md; color: $color-text; }
 
 // ---- fixed full-screen shell (view mode)
-.shell { position: fixed; top: 0; left: 0; width: 100vw; max-width: 100vw; height: 100vh; overflow: hidden; z-index: 900; display: flex; background: $color-bg; font-family: $font-family; color: $color-text; }
-.flowFrame { background: $color-bg; border: 1px solid $color-border; min-height: 560px; display: flex; flex-direction: column; }
+.shell { position: fixed; top: 0; left: 0; width: 100vw; max-width: 100vw; height: 100vh; overflow: hidden; z-index: 900; display: flex; background: $bg-gradient; font-family: $font-family; color: $color-text; }
+.flowFrame { background: $bg-gradient; border: 1px solid $color-border; min-height: 560px; display: flex; flex-direction: column; }
 .flowBody { display: flex; flex: 1; min-height: 480px; }
 
 .content { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; &:focus { outline: none; } }
 
 // ---- header
 .header { position: fixed; top: 0; left: 0; width: 100vw; max-width: 100vw; z-index: 910; display: flex; align-items: center; gap: $space-5; box-sizing: border-box; padding: 0 $space-5;
-  background: $color-surface; border-bottom: 1px solid $color-border; box-shadow: $shadow-card; font-family: $font-family; color: $color-text; }
+  @include glass($glass-strong); border-width: 0 0 1px 0; box-shadow: $shadow-card; font-family: $font-family; color: $color-text; }
 .headerFlow { position: static; width: auto; max-width: none; height: 88px; }
 .brand { display: flex; align-items: center; gap: $space-3; flex: 0 1 auto; min-width: 0; }
-.logo { width: 44px; height: 44px; border-radius: $radius-lg; background: $color-accent; color: #ffffff; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.logo { width: 44px; height: 44px; border-radius: $radius-lg; background: linear-gradient(135deg, $color-accent, $color-accent-end); box-shadow: 0 4px 12px rgba(98, 70, 234, 0.35); color: #ffffff; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .brandText { display: flex; flex-direction: column; min-width: 0; }
 .brandName { margin: 0; font-size: $font-xl; font-weight: $weight-semibold; line-height: 1.1; }
 .brandSub { font-size: $font-sm; color: $color-text-muted; white-space: nowrap; }
@@ -29,15 +29,15 @@
 .skipLink { position: fixed; top: -100px; left: 8px; z-index: 1000; padding: $space-2 $space-3; background: #ffffff; color: #000000; border: 2px solid #000000; &:focus { top: 8px; } }
 
 // ---- sidebar
-.sidebar { flex: 0 0 $sidebar-width; width: $sidebar-width; background: $color-sidebar; color: $color-sidebar-text; display: flex; flex-direction: column; box-sizing: border-box; padding: $space-5 $space-3; overflow-y: auto;
-  margin: $space-4 0 $space-4 $space-4; border-radius: $radius-xl; box-shadow: $shadow-card; }
+.sidebar { flex: 0 0 $sidebar-width; width: $sidebar-width;  color: $color-sidebar-text; display: flex; flex-direction: column; box-sizing: border-box; padding: $space-5 $space-3; overflow-y: auto;
+  @include glass; margin: $space-4 0 $space-4 $space-4; border-radius: $radius-xl; box-shadow: $shadow-card; }
 .company { margin: 0 0 $space-5; padding: 0 $space-3; font-size: $font-lg; font-weight: $weight-semibold; line-height: 1.25; color: $color-text; }
 .nav { display: flex; flex-direction: column; gap: $space-1; flex: 1; }
 .navItem { display: flex; align-items: center; gap: $space-3; width: 100%; padding: $space-3; border: 0; border-radius: $radius-md; background: transparent; color: $color-sidebar-text; font: inherit; font-size: $font-md; text-align: left; cursor: pointer;
   &:hover { background: $color-sidebar-hover; }
   &:focus-visible { @include focus-ring; }
 }
-.navActive { background: $color-accent-soft; color: $color-accent-hover; font-weight: $weight-semibold; &:hover { background: $color-accent-soft; } }
+.navActive { background: linear-gradient(135deg, $color-accent, $color-accent-end); color: #ffffff; font-weight: $weight-semibold; box-shadow: 0 4px 12px rgba(98, 70, 234, 0.35); &:hover { background: linear-gradient(135deg, $color-accent, $color-accent-end); } }
 .navIcon { flex: 0 0 auto; display: inline-flex; }
 .navLabel { min-width: 0; }
 .sidebarFoot { margin: $space-5 0 0; padding: 0 $space-3; font-size: $font-sm; color: $color-sidebar-muted; }
