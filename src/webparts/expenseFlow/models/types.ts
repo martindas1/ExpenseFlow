@@ -35,7 +35,11 @@ export type AiSuggestionType = 'Category' | 'Receipt Extraction' | 'Policy Expla
 export type AiDecision = 'Pending' | 'Accepted' | 'Dismissed';
 export type DocumentType = 'Receipt' | 'Invoice' | 'Boarding Pass' | 'Other';
 
-export interface IPerson { id: number; title: string; email: string; }
+export interface IPerson {
+  id: number; title: string; email: string;
+  /** Directory sign-in name. Set on people found by the people-picker search; they may not be on the site yet (id 0). */
+  loginName?: string;
+}
 export interface ILookup { id: number; title: string; }
 
 export interface IDepartment { id: number; title: string; code: string; head?: IPerson; isActive: boolean; }

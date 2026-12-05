@@ -6,11 +6,11 @@ Every colour, space, type size, radius and shadow comes from `src/webparts/expen
 
 | Token group | Notes |
 | --- | --- |
-| Colour | Deep green sidebar `#0f3d33`, one green accent `#1b7f5c`, off-white background `#f6f7f4`, white cards, text `#1c2b25`. |
+| Colour | "Finora" soft-blue theme: pale blue page `#f2f6fc`, white cards and a floating white sidebar, one blue accent `#2563eb`, text `#16233b`. KPI tiles use four pastel tints (blue, green, amber, rose). |
 | Status | Each status has a background and a darker text colour (grey, blue, amber, green, teal, red, orange). |
 | Space | 4px base: 4, 8, 12, 16, 24, 32, 48. |
 | Type | Segoe UI stack; 12, 13, 14, 16, 20, 26px. |
-| Shape | Radius 8px (controls) and 12px (cards); two shadows. |
+| Shape | Radius 10px (controls), 16px (cards) and 20px (sidebar); two soft blue-tinted shadows. |
 | Layout | Sidebar 232px, collapsed 64px; breakpoints 1000px (tablet) and 700px (narrow). |
 | Mixins | `focus-ring`, `card`, `visually-hidden`, `reduced-motion`. |
 
@@ -36,7 +36,7 @@ The chip always shows the status as text.
 
 ## Accessibility rules the code follows
 
-- **Contrast:** all text and background pairs in the tokens were checked at 4.5:1 or better (lowest: white on the green accent, 4.96:1). Chart colours are graphics (3:1) and every chart has a text legend or table.
+- **Contrast:** all text and background pairs in the tokens were checked at 4.5:1 or better (lowest: white on the blue accent, 5.17:1). Chart colours are graphics (3:1) and every chart has a text legend or table.
 - **Not colour alone:** states use text plus a shape. `StatusIcon` is a tick, triangle or cross with an accessible name. The lifecycle bar uses tick, dot, ring and cross with a text note. Unread notifications carry an "Unread" tag. Charts use labels, values and different line styles and point shapes.
 - **Focus:** every interactive control shows a visible focus ring (`focus-ring`). There is a "Skip to content" link, and a landmark for the sidebar, main content and header.
 - **Keyboard:** tabs use arrow keys, Home and End; clickable table rows open on Enter or Space; dialogs trap focus.

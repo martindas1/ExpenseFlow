@@ -311,6 +311,17 @@ describe('administrator editors', () => {
   it('roles: assign, no duplicates, and an admin cannot switch off their own Administrator role', async () => {
     const site = buildSite();
     const adam = await as(site, USERS.adam);
+    // Directory search: finds people who are not on the site yet, and adding a role puts them on the site.
+    site.directory.push({ Title: 'Marcus Newhire', EMail: 'marcus.newhire@example.test' });
+    const marcus = await adam.services.roles.searchUsers(adam.access, 'marcus');
+    expect(marcus.map((p) => p.title)).toEqual(['Marcus Newhire']);
+    expect(marcus[0].id).toBe(0);
+    await adam.services.roles.assign(adam.access, marcus[0], 'Approver');
+    const onSite = site.users.filter((u) => u.Title === 'Marcus Newhire')[0];
+    expect(onSite).toBeDefined();
+    expect(site.lists['Expense Roles'].some((r) => r.AssignedUserId === onSite.Id && r.RoleName === 'Approver')).toBe(true);
+    await expect(adam.services.roles.assign(adam.access, (await adam.services.roles.searchUsers(adam.access, 'marcus'))[0], 'Approver')).rejects.toThrow(/already/);
+
     const found = await adam.services.roles.searchUsers(adam.access, 'osc');
     expect(found.map((p) => p.title)).toEqual(['Oscar Other']);
     await adam.services.roles.assign(adam.access, found[0], 'Finance');
