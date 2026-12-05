@@ -42,12 +42,14 @@
 .navLabel { min-width: 0; }
 .sidebarFoot { margin: $space-5 0 0; padding: 0 $space-3; font-size: $font-sm; color: $color-sidebar-muted; }
 
+.version { margin: $space-2 0 0; padding: 0 $space-3; font-size: $font-xs; color: $color-sidebar-muted; }
+
 .editNotice { margin: 0 0 $space-2; padding: $space-2 $space-3; background: $status-amber-bg; color: $status-amber-fg; }
 
 // ---- tablet: sidebar collapses to icons, header sheds the tagline
 @media (max-width: $breakpoint-tablet) {
   .sidebar { flex-basis: $sidebar-width-collapsed; width: $sidebar-width-collapsed; padding: $space-4 $space-2; align-items: center; margin: $space-2 0 $space-2 $space-2; }
-  .navLabel, .company, .sidebarFoot { @include visually-hidden; }
+  .navLabel, .company, .sidebarFoot, .version { @include visually-hidden; }
   .navItem { justify-content: center; padding: $space-3 0; }
   .tagline { display: none; }
   .header { gap: $space-3; padding: 0 $space-3; }
