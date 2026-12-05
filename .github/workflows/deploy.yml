@@ -1,0 +1,50 @@
+name: Deploy to SharePoint
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-sharepoint
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build package
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy to app catalog
+        shell: pwsh
+        env:
+          SPO_CLIENT_ID:     ${{ secrets.SPO_CLIENT_ID }}
+          SPO_TENANT:        ${{ secrets.SPO_TENANT }}
+          SPO_CERT_BASE64:   ${{ secrets.SPO_CERT_BASE64 }}
+          SPO_CERT_PASSWORD: ${{ secrets.SPO_CERT_PASSWORD }}
+          SPO_CATALOG_URL:   ${{ vars.SPO_CATALOG_URL }}
+          SPO_SCOPE:         ${{ vars.SPO_SCOPE }}
+        run: |
+          Install-Module PnP.PowerShell -Force -Scope CurrentUser -AllowClobber
+          $pkg = Get-ChildItem sharepoint/solution/*.sppkg | Select-Object -First 1
+          Write-Host "Deploying $($pkg.Name) to $env:SPO_CATALOG_URL ($env:SPO_SCOPE)"
+
+          Connect-PnPOnline -Url $env:SPO_CATALOG_URL `
+            -ClientId $env:SPO_CLIENT_ID `
+            -Tenant $env:SPO_TENANT `
+            -CertificateBase64Encoded $env:SPO_CERT_BASE64 `
+            -CertificatePassword (ConvertTo-SecureString $env:SPO_CERT_PASSWORD -AsPlainText -Force)
+
+          $app = Add-PnPApp -Path $pkg.FullName -Scope $env:SPO_SCOPE -Overwrite -Publish
+          Write-Host "Deployed: $($app.Title)  Id: $($app.Id)"
+
