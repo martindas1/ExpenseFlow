@@ -3,6 +3,7 @@ import styles from './shell.module.scss';
 import { useRole } from '../../context/AppContext';
 import { useNav, ViewName } from '../../context/NavContext';
 import { canSee } from '../../core/permissions';
+import { APP_VERSION } from '../../version';
 
 type Nav = 'nav_approvals' | 'nav_reports' | 'nav_settings';
 interface INavItem { view: ViewName; label: string; icon: React.ReactNode; requires?: Nav; }
@@ -54,6 +55,7 @@ export const Sidebar: React.FC<{ companyName: string }> = ({ companyName }) => {
         </div>
       </nav>
       <p className={styles.sidebarFoot}>Built for a smarter way to work.</p>
+      <p className={styles.version} title={'ExpenseFlow version ' + APP_VERSION}>Version {APP_VERSION}</p>
     </aside>
   );
 };

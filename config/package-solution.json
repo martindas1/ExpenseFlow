@@ -3,7 +3,7 @@
   "solution": {
     "name": "expense-flow-client-side-solution",
     "id": "a5f44234-379b-461e-9379-566d81c7ddbd",
-    "version": "1.0.2.0",
+    "version": "1.0.3.0",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,
@@ -30,7 +30,7 @@
         "title": "expense-flow Feature",
         "description": "The feature that activates elements of the expense-flow solution.",
         "id": "898f1d8a-25d7-4443-907a-f4e6f0cbd7de",
-        "version": "1.0.2.0"
+        "version": "1.0.3.0"
       }
     ]
   },
