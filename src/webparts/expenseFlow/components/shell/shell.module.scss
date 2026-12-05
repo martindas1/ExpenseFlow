@@ -15,7 +15,7 @@
   background: $color-surface; border-bottom: 1px solid $color-border; box-shadow: $shadow-card; font-family: $font-family; color: $color-text; }
 .headerFlow { position: static; width: auto; max-width: none; height: 88px; }
 .brand { display: flex; align-items: center; gap: $space-3; flex: 0 1 auto; min-width: 0; }
-.logo { width: 44px; height: 44px; border-radius: $radius-md; background: $color-accent; color: #ffffff; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.logo { width: 44px; height: 44px; border-radius: $radius-lg; background: $color-accent; color: #ffffff; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .brandText { display: flex; flex-direction: column; min-width: 0; }
 .brandName { margin: 0; font-size: $font-xl; font-weight: $weight-semibold; line-height: 1.1; }
 .brandSub { font-size: $font-sm; color: $color-text-muted; white-space: nowrap; }
@@ -29,14 +29,15 @@
 .skipLink { position: fixed; top: -100px; left: 8px; z-index: 1000; padding: $space-2 $space-3; background: #ffffff; color: #000000; border: 2px solid #000000; &:focus { top: 8px; } }
 
 // ---- sidebar
-.sidebar { flex: 0 0 $sidebar-width; width: $sidebar-width; background: $color-sidebar; color: $color-sidebar-text; display: flex; flex-direction: column; box-sizing: border-box; padding: $space-5 $space-3; overflow-y: auto; }
-.company { margin: 0 0 $space-5; padding: 0 $space-3; font-size: $font-lg; font-weight: $weight-semibold; line-height: 1.25; color: #ffffff; }
+.sidebar { flex: 0 0 $sidebar-width; width: $sidebar-width; background: $color-sidebar; color: $color-sidebar-text; display: flex; flex-direction: column; box-sizing: border-box; padding: $space-5 $space-3; overflow-y: auto;
+  margin: $space-4 0 $space-4 $space-4; border-radius: $radius-xl; box-shadow: $shadow-card; }
+.company { margin: 0 0 $space-5; padding: 0 $space-3; font-size: $font-lg; font-weight: $weight-semibold; line-height: 1.25; color: $color-text; }
 .nav { display: flex; flex-direction: column; gap: $space-1; flex: 1; }
 .navItem { display: flex; align-items: center; gap: $space-3; width: 100%; padding: $space-3; border: 0; border-radius: $radius-md; background: transparent; color: $color-sidebar-text; font: inherit; font-size: $font-md; text-align: left; cursor: pointer;
   &:hover { background: $color-sidebar-hover; }
-  &:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+  &:focus-visible { @include focus-ring; }
 }
-.navActive { background: $color-sidebar-hover; font-weight: $weight-semibold; box-shadow: inset 3px 0 0 #7fd1b0; }
+.navActive { background: $color-accent-soft; color: $color-accent-hover; font-weight: $weight-semibold; &:hover { background: $color-accent-soft; } }
 .navIcon { flex: 0 0 auto; display: inline-flex; }
 .navLabel { min-width: 0; }
 .sidebarFoot { margin: $space-5 0 0; padding: 0 $space-3; font-size: $font-sm; color: $color-sidebar-muted; }
@@ -45,7 +46,7 @@
 
 // ---- tablet: sidebar collapses to icons, header sheds the tagline
 @media (max-width: $breakpoint-tablet) {
-  .sidebar { flex-basis: $sidebar-width-collapsed; width: $sidebar-width-collapsed; padding: $space-4 $space-2; align-items: center; }
+  .sidebar { flex-basis: $sidebar-width-collapsed; width: $sidebar-width-collapsed; padding: $space-4 $space-2; align-items: center; margin: $space-2 0 $space-2 $space-2; }
   .navLabel, .company, .sidebarFoot { @include visually-hidden; }
   .navItem { justify-content: center; padding: $space-3 0; }
   .tagline { display: none; }

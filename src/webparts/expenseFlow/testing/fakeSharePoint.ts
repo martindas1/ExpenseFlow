@@ -96,6 +96,8 @@ export class FakeSharePoint {
   public users: IFakeUser[] = [];
   public lists: { [title: string]: Row[] } = {};
   public currentUserId = 0;
+  /** People in the organisation directory who are NOT on the site yet (found by the people picker, added by ensureUser). */
+  public directory: Array<{ Title: string; EMail: string }> = [];
   public uploads: string[] = [];
   /** Every request made, "LIST: filter" style, so tests can assert on what the services asked for. */
   public log: string[] = [];
@@ -268,6 +270,33 @@ export class FakeSharePoint {
         }
       })
     };
-    return { web } as unknown as SPFI;
+    const profiles = {
+      clientPeoplePickerSearchUser: (p: { QueryString: string; MaximumEntitySuggestions: number }): Promise<unknown[]> => {
+        site.log.push('PeoplePicker: ' + p.QueryString);
+        const q = p.QueryString.toLowerCase();
+        const onSite = site.users.map((u) => ({ Title: u.Title, EMail: u.EMail, Id: u.Id }));
+        const others = site.directory.filter((d) => !site.users.some((u) => u.EMail === d.EMail)).map((d) => ({ Title: d.Title, EMail: d.EMail, Id: 0 }));
+        return Promise.resolve(onSite.concat(others)
+          .filter((x) => x.Title.toLowerCase().indexOf(q) >= 0 || x.EMail.toLowerCase().indexOf(q) >= 0).slice(0, p.MaximumEntitySuggestions)
+          .map((x) => ({
+            Key: 'i:0#.f|membership|' + x.EMail, DisplayText: x.Title, EntityType: 'User', IsResolved: true,
+            EntityData: { Email: x.EMail, PrincipalType: 'User', SPUserID: x.Id ? String(x.Id) : undefined }
+          })));
+      }
+    };
+    const withEnsure = {
+      ...web,
+      ensureUser: (login: string): Promise<{ Id: number }> => {
+        const email = login.split('|').pop() as string;
+        const known = site.users.filter((u) => u.EMail === email)[0];
+        if (known) { return Promise.resolve({ Id: known.Id }); }
+        const person = site.directory.filter((d) => d.EMail === email)[0];
+        if (!person) { return Promise.reject(new Error('User cannot be found.')); }
+        const id = site.users.reduce((m, u) => Math.max(m, u.Id), 0) + 1;
+        site.users.push({ Id: id, Title: person.Title, EMail: person.EMail, PrincipalType: 1 });
+        return Promise.resolve({ Id: id });
+      }
+    };
+    return { web: withEnsure, profiles } as unknown as SPFI;
   }
 }

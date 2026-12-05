@@ -1,6 +1,8 @@
 /* eslint-disable @rushstack/no-new-null -- raw SharePoint REST payloads use null for empty fields */
 import { SPFI } from '@pnp/sp';
+import type { PrincipalSource, PrincipalType } from '@pnp/sp';
 import '@pnp/sp/site-users/web';
+import '@pnp/sp/profiles';
 import {
   ALL_ROLES, AiDecision, AiSuggestionType, AutomationRuleType, IAccess, IAiSuggestion, IAppSettings, IAutomation,
   IPerson, IRoleAssignment, ISettingEntry, RoleName
@@ -90,23 +92,43 @@ export class RoleService {
   }
 
   /** People in the site (for the role editor's search box). */
+  /**
+   * Searches the whole directory (Microsoft Entra) with SharePoint's people picker, not just people already on this site.
+   * People not yet on the site come back with id 0 and are added to the site when a role is assigned.
+   */
   public async searchUsers(access: IAccess, query: string): Promise<IPerson[]> {
     this.assertManage(access);
-    const q = query.trim().replace(/'/g, "''");
+    const q = query.trim();
     if (q.length < 2) { return []; }
-    const rows: Array<{ Id: number; Title: string; Email: string }> = await this.sp.web.siteUsers
-      .select('Id', 'Title', 'Email').filter("PrincipalType eq 1 and (substringof('" + q + "',Title) or substringof('" + q + "',Email))").top(10)();
-    return rows.map((r) => ({ id: r.Id, title: r.Title, email: r.Email }));
+    const hits = await this.sp.profiles.clientPeoplePickerSearchUser({
+      QueryString: q, MaximumEntitySuggestions: 10, AllowEmailAddresses: true, AllowMultipleEntities: false,
+      PrincipalSource: 15 as PrincipalSource, // all sources: this site's users plus the whole directory (Entra)
+      PrincipalType: 1 as PrincipalType // users only, no groups
+    });
+    return hits.filter((h) => !!h.Key && h.EntityType !== 'FormsBasedAuthenticationGroup' && (!h.EntityData || h.EntityData.PrincipalType === undefined || h.EntityData.PrincipalType === 'User'))
+      .map((h) => ({
+        id: h.EntityData && h.EntityData.SPUserID ? parseInt(h.EntityData.SPUserID, 10) || 0 : 0,
+        title: h.DisplayText || (h.EntityData && h.EntityData.Title) || h.Key,
+        email: (h.EntityData && h.EntityData.Email) || '',
+        loginName: h.Key
+      }));
+  }
+
+  private async siteUserId(person: IPerson): Promise<number> {
+    if (!person.loginName) { throw new AccessDeniedError('Could not identify ' + person.title + '. Search again and choose them from the list.'); }
+    return (await this.sp.web.ensureUser(person.loginName)).Id;
   }
 
   /** Gives a person a role (optionally limited to one department). Does nothing if they already hold it actively. */
   public async assign(access: IAccess, person: IPerson, role: RoleName, departmentId?: number): Promise<void> {
     this.assertManage(access);
+    // A person found in the directory may not be on this site yet: add them (SharePoint returns the site user id).
+    const userId = person.id ? person.id : await this.siteUserId(person);
     const existing = await this.listAll();
-    if (existing.some((r) => r.isActive && r.role === role && !!r.user && r.user.id === person.id && (r.departmentId || 0) === (departmentId || 0))) {
+    if (existing.some((r) => r.isActive && r.role === role && !!r.user && r.user.id === userId && (r.departmentId || 0) === (departmentId || 0))) {
       throw new AccessDeniedError(person.title + ' already has this role.');
     }
-    const payload: Record<string, string | number | boolean> = { Title: person.title + ' - ' + role, AssignedUserId: person.id, RoleName: role, IsActive: true };
+    const payload: Record<string, string | number | boolean> = { Title: person.title + ' - ' + role, AssignedUserId: userId, RoleName: role, IsActive: true };
     if (departmentId !== undefined) { payload.DepartmentId = departmentId; }
     await this.sp.web.lists.getByTitle(SPECS.roles.title).items.add(payload);
   }

@@ -9,6 +9,10 @@
 .kpiLabel { font-size: $font-sm; color: $color-text-muted; }
 .kpiValue { font-size: $font-2xl; font-weight: $weight-semibold; color: $color-text; line-height: 1.15; }
 .kpiSub { font-size: $font-sm; color: $color-text-muted; }
+.kpi:nth-child(4n + 1) { background: $tint-blue; border-color: transparent; }
+.kpi:nth-child(4n + 2) { background: $tint-green; border-color: transparent; }
+.kpi:nth-child(4n + 3) { background: $tint-amber; border-color: transparent; }
+.kpi:nth-child(4n + 4) { background: $tint-rose; border-color: transparent; }
 .kpiCompact { padding: $space-2 $space-3; box-shadow: none; .kpiValue { font-size: $font-xl; } .kpiLabel, .kpiSub { font-size: $font-xs; } }
 
 // ---- button

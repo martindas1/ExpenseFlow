@@ -18,6 +18,7 @@ export const RolesTab: React.FC = () => {
   const [adding, setAdding] = React.useState(false);
   const [query, setQuery] = React.useState('');
   const [results, setResults] = React.useState<IPerson[]>([]);
+  const [searched, setSearched] = React.useState(false);
   const [person, setPerson] = React.useState<IPerson | undefined>(undefined);
   const [role, setRole] = React.useState<RoleName>('Approver');
   const [dept, setDept] = React.useState('');
@@ -40,9 +41,9 @@ export const RolesTab: React.FC = () => {
 
   const search = (): void => {
     setFormError(undefined);
-    services.roles.searchUsers(access, query).then(setResults).catch((e: unknown) => setFormError(messageOf(e, 'Search failed.')));
+    services.roles.searchUsers(access, query).then((r) => { setResults(r); setSearched(true); }).catch((e: unknown) => setFormError(messageOf(e, 'Search failed.')));
   };
-  const openAdd = (): void => { setAdding(true); setQuery(''); setResults([]); setPerson(undefined); setRole('Approver'); setDept(''); setFormError(undefined); };
+  const openAdd = (): void => { setAdding(true); setQuery(''); setResults([]); setSearched(false); setPerson(undefined); setRole('Approver'); setDept(''); setFormError(undefined); };
   const add = (): void => {
     if (!person) { setFormError('Search for a person and choose them.'); return; }
     setBusy(true); setFormError(undefined);
@@ -80,7 +81,7 @@ export const RolesTab: React.FC = () => {
         footer={<><Button onClick={() => setAdding(false)} disabled={busy}>Cancel</Button><Button variant="primary" onClick={add} disabled={busy || !person}>{busy ? 'Adding...' : 'Add role'}</Button></>}
       >
         {formError && <ErrorBar message={formError} />}
-        <FormField id="ef-role-search" label="Find a person" hint="Type at least two letters of their name or email.">
+        <FormField id="ef-role-search" label="Find a person" hint="Searches everyone in your organisation (Microsoft Entra). Type at least two letters of their name or email.">
           {(aria, cls) => (
             <div style={{ display: 'flex', gap: 8 }}>
               <input {...aria} className={cls} type="text" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } }} />
@@ -88,10 +89,11 @@ export const RolesTab: React.FC = () => {
             </div>
           )}
         </FormField>
+        {searched && results.length === 0 && <p role="status">No one found in the directory. Try part of their name or their full email.</p>}
         {results.length > 0 && (
           <ul className={styles.results} aria-label="Search results">
             {results.map((p) => (
-              <li key={p.id}><Button small variant={person && person.id === p.id ? 'primary' : 'secondary'} onClick={() => setPerson(p)}>{p.title} ({p.email})</Button></li>
+              <li key={p.loginName || p.id}><Button small variant={person && (person.loginName || person.id) === (p.loginName || p.id) ? 'primary' : 'secondary'} onClick={() => setPerson(p)}>{p.title} ({p.email})</Button></li>
             ))}
           </ul>
         )}

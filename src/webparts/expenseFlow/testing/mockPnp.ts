@@ -5,7 +5,7 @@
  * Import this file FIRST in every test that touches the services.
  */
 const EMPTY = (): object => ({});
-['webs', 'lists', 'items', 'fields', 'folders', 'files', 'site-users/web'].forEach((name) => {
+['webs', 'lists', 'items', 'fields', 'folders', 'files', 'site-users/web', 'profiles'].forEach((name) => {
   jest.mock('@pnp/sp/' + name, EMPTY, { virtual: true });
 });
 jest.mock('@pnp/sp', EMPTY, { virtual: true });
