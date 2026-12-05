@@ -10,7 +10,7 @@ import { pageSlice } from '../utils/paging';
 import styles from './views.module.scss';
 
 /** Rows per page on Home: small enough that the screen does not scroll. */
-export const HOME_PAGE_SIZE = 5;
+export const HOME_PAGE_SIZE = 4;
 
 export function expenseColumns(money: (n: number) => string): Array<IColumn<IExpense>> {
   return [
