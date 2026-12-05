@@ -1,0 +1,15 @@
+@import '../styles/tokens';
+
+.page { padding: $space-5 $space-6; max-width: 1200px; margin: 0 auto; box-sizing: border-box; }
+.pageHeader { display: flex; align-items: center; justify-content: space-between; gap: $space-4; margin-bottom: $space-5; }
+.pageTitle { margin: 0; font-size: $font-2xl; font-weight: $weight-semibold; color: $color-text; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: $space-4; margin-bottom: $space-5; }
+.tileSkeleton { padding: $space-4 $space-5; background: $color-surface; border: 1px solid $color-border; border-radius: $radius-lg; }
+
+@media (max-width: $breakpoint-tablet) {
+  .page { padding: $space-4; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: $breakpoint-narrow) {
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+}

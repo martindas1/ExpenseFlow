@@ -1,0 +1,91 @@
+// ExpenseFlow design tokens. Every colour, space, type size, radius and shadow used by the app
+// comes from here. Import with: @import '../../styles/tokens';
+
+// ---- colour
+$color-sidebar: #0f3d33;          // deep green
+$color-sidebar-hover: #17503f;
+$color-sidebar-text: #e6f2ee;     // 12:1 on sidebar
+$color-sidebar-muted: #a9c9bf;    // 6:1 on sidebar
+$color-accent: #1b7f5c;           // the one green accent
+$color-accent-hover: #15684b;
+$color-accent-soft: #e3f3ec;
+$color-bg: #f6f7f4;               // soft off-white
+$color-surface: #ffffff;
+$color-border: #e1e5df;
+$color-text: #1c2b25;             // 14:1 on surface
+$color-text-muted: #566660;       // 5.7:1 on surface
+$color-focus: #0b57d0;
+
+// status palette: text colour is always dark enough for 4.5:1 on its own background
+$status-grey-bg: #eceeed;     $status-grey-fg: #3f4a46;
+$status-blue-bg: #e1edfb;     $status-blue-fg: #0a4a8f;
+$status-amber-bg: #fff1cc;    $status-amber-fg: #6b4a00;
+$status-green-bg: #dff3e8;    $status-green-fg: #0d5c3b;
+$status-teal-fg: #0b5d63;
+$status-red-bg: #fde3e3;      $status-red-fg: #9a1c1c;
+$status-orange-bg: #ffe8d6;   $status-orange-fg: #8a3b00;
+
+// ---- spacing (4px base)
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 24px;
+$space-6: 32px;
+$space-7: 48px;
+
+// ---- type
+$font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+$font-xs: 12px;
+$font-sm: 13px;
+$font-md: 14px;
+$font-lg: 16px;
+$font-xl: 20px;
+$font-2xl: 26px;
+$weight-regular: 400;
+$weight-semibold: 600;
+
+// ---- shape
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-pill: 999px;
+$shadow-card: 0 1px 2px rgba(15, 61, 51, 0.06), 0 1px 3px rgba(15, 61, 51, 0.04);
+$shadow-raised: 0 6px 18px rgba(15, 61, 51, 0.14);
+
+// ---- layout
+$sidebar-width: 232px;
+$sidebar-width-collapsed: 64px;
+$breakpoint-tablet: 1000px;
+$breakpoint-narrow: 700px;
+
+// ---- mixins
+@mixin focus-ring {
+  outline: 2px solid $color-focus;
+  outline-offset: 2px;
+}
+
+@mixin card {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

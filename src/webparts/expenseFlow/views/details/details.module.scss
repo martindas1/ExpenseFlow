@@ -1,0 +1,43 @@
+@import '../../styles/tokens';
+
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: $space-4; flex-wrap: wrap; margin-bottom: $space-4; }
+.headMain { min-width: 0; }
+.back { margin-bottom: $space-3; }
+.title { margin: 0; font-size: $font-2xl; font-weight: $weight-semibold; color: $color-text; overflow-wrap: anywhere; }
+.number { font-size: $font-sm; color: $color-text-muted; margin-top: $space-1; }
+.amount { font-size: $font-xl; font-weight: $weight-semibold; margin-top: $space-2; display: flex; align-items: center; gap: $space-3; flex-wrap: wrap; }
+.actions { display: flex; flex-wrap: wrap; gap: $space-2; }
+
+.lifecycle { list-style: none; margin: 0 0 $space-5; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: $space-2; }
+.step { display: flex; flex-direction: column; gap: $space-1; padding: $space-3; border: 1px solid $color-border; border-radius: $radius-md; background: $color-surface; min-width: 0; }
+.stepHead { display: flex; align-items: center; gap: $space-2; font-weight: $weight-semibold; font-size: $font-sm; }
+.stepNote { font-size: $font-xs; color: $color-text-muted; }
+.stepCurrent { border-color: $color-accent; box-shadow: inset 0 0 0 1px $color-accent; }
+.stepTodo { color: $color-text-muted; background: $color-bg; }
+.stepStopped { border-color: $status-red-fg; }
+.marker { flex: 0 0 auto; display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $space-4 $space-5; margin: 0; }
+.grid dt { font-size: $font-xs; color: $color-text-muted; text-transform: uppercase; letter-spacing: 0.04em; }
+.grid dd { margin: 2px 0 0; font-size: $font-md; color: $color-text; overflow-wrap: anywhere; }
+.wide { grid-column: 1 / -1; }
+
+.panel { margin-top: $space-4; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $space-3; }
+.item { padding: $space-3; border: 1px solid $color-border; border-radius: $radius-md; background: $color-surface; }
+.itemHead { display: flex; justify-content: space-between; gap: $space-3; flex-wrap: wrap; font-size: $font-sm; color: $color-text-muted; }
+.itemBody { margin-top: $space-2; font-size: $font-md; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: $radius-pill; border: 1px solid $color-border; font-size: $font-xs; background: $color-bg; margin-left: $space-2; }
+.aiTag { border-color: $color-accent; color: $color-accent-hover; background: $color-accent-soft; font-weight: $weight-semibold; }
+.muted { color: $color-text-muted; font-size: $font-sm; }
+.link { color: $color-accent-hover; font-weight: $weight-semibold;
+  &:focus-visible { @include focus-ring; }
+}
+.composer { margin-top: $space-4; }
+
+@media (max-width: $breakpoint-tablet) {
+  .lifecycle { grid-auto-flow: row; grid-auto-columns: auto; }
+}
+@media (max-width: $breakpoint-narrow) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}

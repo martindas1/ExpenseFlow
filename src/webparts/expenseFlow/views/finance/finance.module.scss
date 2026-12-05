@@ -1,0 +1,43 @@
+@import '../../styles/tokens';
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $space-4; margin-bottom: $space-5; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: $space-4; margin-bottom: $space-5; }
+.wide { grid-column: 1 / -1; }
+
+.donutWrap { display: flex; gap: $space-5; align-items: center; flex-wrap: wrap; }
+.donut { flex: 0 0 auto; width: 160px; height: 160px; }
+.donutTotal { font-size: 13px; font-weight: 600; fill: $color-text; }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $space-2; flex: 1 1 180px; min-width: 0; }
+.legendItem { display: flex; align-items: center; gap: $space-2; font-size: $font-sm; color: $color-text; }
+.swatch { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 3px; }
+.legendLabel { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legendValue { flex: 0 0 auto; color: $color-text-muted; font-variant-numeric: tabular-nums; }
+
+.bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $space-3; }
+.barHead { display: flex; justify-content: space-between; gap: $space-3; font-size: $font-sm; color: $color-text; }
+.barValue { color: $color-text-muted; font-variant-numeric: tabular-nums; }
+.barSvg { display: block; width: 100%; height: 10px; }
+
+.spark { display: block; width: 100%; height: 48px; }
+.sparkCaption { font-size: $font-xs; color: $color-text-muted; margin-top: $space-1; }
+
+.chartBox { position: relative; height: 280px; }
+.tableToggle { margin-top: $space-3; font-size: $font-sm;
+  summary { cursor: pointer; color: $color-accent-hover; font-weight: $weight-semibold;
+    &:focus-visible { @include focus-ring; }
+  }
+}
+.dataTable { width: 100%; border-collapse: collapse; margin-top: $space-2; font-size: $font-sm;
+  th, td { text-align: left; padding: $space-2; border-bottom: 1px solid $color-border; }
+}
+.muted { color: $color-text-muted; font-size: $font-sm; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: $space-3; flex-wrap: wrap; margin-bottom: $space-3; }
+.selectAll { display: inline-flex; align-items: center; gap: $space-2; font-size: $font-sm; }
+.section { margin-bottom: $space-5; }
+.rowActions { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.outcomes { margin: $space-2 0 0; padding-left: $space-5; font-size: $font-sm; }
+
+@media (max-width: $breakpoint-tablet) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}

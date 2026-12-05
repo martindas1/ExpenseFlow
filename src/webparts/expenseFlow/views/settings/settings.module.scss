@@ -1,0 +1,28 @@
+@import '../../styles/tokens';
+
+.tabsScroll { overflow-x: auto; }
+.panel { padding-top: $space-4; }
+.section { margin-bottom: $space-5; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: $space-3; flex-wrap: wrap; margin-bottom: $space-3; }
+.help { margin: 0 0 $space-3; font-size: $font-sm; color: $color-text-muted; }
+.muted { color: $color-text-muted; font-size: $font-sm; }
+.rowActions { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: $radius-pill; border: 1px solid $color-border; font-size: $font-xs; background: $color-bg; }
+.tagOn { border-color: $color-accent; color: $color-accent-hover; background: $color-accent-soft; font-weight: $weight-semibold; }
+
+.notice { display: flex; gap: $space-3; justify-content: space-between; align-items: flex-start; padding: $space-3; border: 1px solid $color-border; border-radius: $radius-md; background: $color-surface; }
+.noticeUnread { border-color: $color-accent; box-shadow: inset 3px 0 0 $color-accent; }
+.noticeTitle { font-weight: $weight-semibold; font-size: $font-md; }
+.noticeMeta { font-size: $font-xs; color: $color-text-muted; margin-top: 2px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $space-2; }
+
+.formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 $space-4; }
+.formWide { grid-column: 1 / -1; }
+.check { display: flex; align-items: center; gap: $space-2; font-size: $font-md; margin-bottom: $space-4; }
+.results { list-style: none; margin: $space-2 0 $space-4; padding: 0; display: flex; flex-direction: column; gap: $space-1; }
+.report { margin: $space-3 0 0; padding-left: $space-5; font-size: $font-sm; }
+.chips { display: flex; flex-wrap: wrap; gap: $space-2; margin: $space-2 0 $space-4; }
+
+@media (max-width: $breakpoint-narrow) {
+  .formGrid { grid-template-columns: minmax(0, 1fr); }
+}

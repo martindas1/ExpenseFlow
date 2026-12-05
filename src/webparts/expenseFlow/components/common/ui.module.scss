@@ -1,0 +1,109 @@
+@import '../../styles/tokens';
+
+.card { @include card; padding: $space-5; }
+.cardHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: $space-4; gap: $space-3; }
+.cardTitle { margin: 0; font-size: $font-lg; font-weight: $weight-semibold; color: $color-text; }
+
+// ---- KPI tile
+.kpi { @include card; padding: $space-4 $space-5; display: flex; flex-direction: column; gap: $space-1; min-width: 0; }
+.kpiLabel { font-size: $font-sm; color: $color-text-muted; }
+.kpiValue { font-size: $font-2xl; font-weight: $weight-semibold; color: $color-text; line-height: 1.15; }
+.kpiSub { font-size: $font-sm; color: $color-text-muted; }
+.kpiCompact { padding: $space-2 $space-3; box-shadow: none; .kpiValue { font-size: $font-xl; } .kpiLabel, .kpiSub { font-size: $font-xs; } }
+
+// ---- button
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: $space-2;
+  min-height: 36px; padding: 0 $space-4; font: inherit; font-size: $font-md; font-weight: $weight-semibold;
+  border-radius: $radius-md; border: 1px solid transparent; cursor: pointer; transition: background-color 0.15s;
+  @include reduced-motion;
+  &:focus-visible { @include focus-ring; }
+  &:disabled, &[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+}
+.primary { background: $color-accent; color: #ffffff; &:hover:not(:disabled) { background: $color-accent-hover; } }
+.secondary { background: $color-surface; color: $color-text; border-color: $color-border; &:hover:not(:disabled) { background: $color-bg; } }
+.ghost { background: transparent; color: $color-accent; &:hover:not(:disabled) { background: $color-accent-soft; } }
+.danger { background: #b42318; color: #ffffff; &:hover:not(:disabled) { background: #912018; } }
+.small { min-height: 28px; padding: 0 $space-3; font-size: $font-sm; }
+
+// ---- status chip
+.chip { display: inline-flex; align-items: center; padding: 2px $space-3; border-radius: $radius-pill; font-size: $font-xs; font-weight: $weight-semibold; white-space: nowrap; border: 1px solid transparent; }
+.chipGrey { background: $status-grey-bg; color: $status-grey-fg; }
+.chipBlue { background: $status-blue-bg; color: $status-blue-fg; }
+.chipAmber { background: $status-amber-bg; color: $status-amber-fg; }
+.chipGreen { background: $status-green-bg; color: $status-green-fg; }
+.chipTeal { background: transparent; color: $status-teal-fg; border-color: $status-teal-fg; }
+.chipRed { background: $status-red-bg; color: $status-red-fg; }
+.chipOrange { background: $status-orange-bg; color: $status-orange-fg; }
+.chipRedOutline { background: transparent; color: $status-red-fg; border-color: $status-red-fg; }
+.chipAmberOutline { background: transparent; color: $status-amber-fg; border-color: $status-amber-fg; }
+
+// ---- status icon (tick / warning / cross; never colour alone: the shape differs)
+.statusIcon { display: inline-flex; vertical-align: middle; }
+.iconOk { color: $status-green-fg; }
+.iconWarn { color: $status-amber-fg; }
+.iconFail { color: $status-red-fg; }
+
+// ---- table
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: $font-md; color: $color-text;
+  th { text-align: left; font-size: $font-sm; font-weight: $weight-semibold; color: $color-text-muted; padding: $space-2 $space-3; border-bottom: 1px solid $color-border; white-space: nowrap; }
+  td { padding: $space-3; border-bottom: 1px solid $color-border; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+}
+.right { text-align: right !important; }
+.clickRow { cursor: pointer; &:hover { background: $color-bg; } &:focus-visible { @include focus-ring; outline-offset: -2px; } }
+.srOnly { @include visually-hidden; }
+
+// ---- tabs
+.tabs { display: flex; gap: $space-1; border-bottom: 1px solid $color-border; margin-bottom: $space-4; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: $space-3 $space-4; font: inherit; font-weight: $weight-semibold; color: $color-text-muted; cursor: pointer;
+  &:hover { color: $color-text; }
+  &:focus-visible { @include focus-ring; }
+}
+.tabActive { color: $color-accent; border-bottom-color: $color-accent; }
+
+// ---- form
+.field { display: flex; flex-direction: column; gap: $space-1; margin-bottom: $space-4; }
+.label { font-size: $font-sm; font-weight: $weight-semibold; color: $color-text; }
+.required { color: #b42318; margin-left: 2px; }
+.hint { font-size: $font-xs; color: $color-text-muted; }
+.error { font-size: $font-xs; color: $status-red-fg; }
+.input { min-height: 36px; padding: 0 $space-3; font: inherit; font-size: $font-md; color: $color-text; background: $color-surface; border: 1px solid #8a968f; border-radius: $radius-md; box-sizing: border-box; width: 100%;
+  &:focus-visible { @include focus-ring; border-color: $color-focus; }
+  &[aria-invalid="true"] { border-color: $status-red-fg; }
+}
+textarea.input { padding: $space-2 $space-3; min-height: 72px; }
+
+// ---- avatar
+.person { display: inline-flex; align-items: center; gap: $space-2; min-width: 0; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: $color-accent-soft; color: $color-accent-hover; font-size: $font-xs; font-weight: $weight-semibold; }
+.personText { display: flex; flex-direction: column; min-width: 0; }
+.personName { font-weight: $weight-semibold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.personSub { font-size: $font-xs; color: $color-text-muted; }
+
+// ---- file upload
+.drop { border: 2px dashed #8a968f; border-radius: $radius-lg; padding: $space-5; text-align: center; color: $color-text-muted; background: $color-bg; cursor: pointer;
+  &:hover, &:focus-within { border-color: $color-accent; }
+}
+.dropActive { border-color: $color-accent; background: $color-accent-soft; }
+.fileInput { @include visually-hidden; }
+.preview { display: flex; align-items: center; gap: $space-4; padding: $space-3; border: 1px solid $color-border; border-radius: $radius-lg; background: $color-surface; }
+.thumb { width: 72px; height: 72px; object-fit: cover; border-radius: $radius-md; border: 1px solid $color-border; background: $color-bg; display: flex; align-items: center; justify-content: center; font-weight: $weight-semibold; color: $color-text-muted; }
+.previewInfo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+// ---- toast
+.toasts { position: fixed; right: $space-5; bottom: $space-5; z-index: 1000001; display: flex; flex-direction: column; gap: $space-2; }
+.toast { background: $color-text; color: #ffffff; padding: $space-3 $space-4; border-radius: $radius-md; box-shadow: $shadow-raised; display: flex; gap: $space-3; align-items: center; max-width: 360px; }
+.toastError { background: #912018; }
+.toastClose { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; &:focus-visible { @include focus-ring; } }
+
+// ---- skeleton
+.skeleton { background: linear-gradient(90deg, #e9ece8 25%, #f4f6f3 50%, #e9ece8 75%); background-size: 200% 100%; border-radius: $radius-md; animation: shimmer 1.4s infinite; @include reduced-motion; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+// ---- empty state / error bar
+.empty { text-align: center; padding: $space-6 $space-4; color: $color-text-muted; }
+.emptyTitle { margin: 0 0 $space-1; font-size: $font-lg; font-weight: $weight-semibold; color: $color-text; }
+.errorBar { display: flex; align-items: center; justify-content: space-between; gap: $space-3; padding: $space-3 $space-4; background: $status-red-bg; color: $status-red-fg; border: 1px solid $status-red-fg; border-radius: $radius-md; margin-bottom: $space-4; }
+.notice { padding: $space-2 $space-4; background: $status-amber-bg; color: $status-amber-fg; border-radius: $radius-md; font-size: $font-sm; margin-bottom: $space-4; }

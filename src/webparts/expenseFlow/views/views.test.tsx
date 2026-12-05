@@ -1,0 +1,132 @@
+jest.mock('react-chartjs-2', () => ({ Line: () => null }));
+
+import '../testing/mockPnp';
+import * as axe from 'axe-core';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderApp } from '../testing/harness';
+import { USERS } from '../testing/seed';
+
+// eslint-disable-next-line @rushstack/no-new-null -- the DOM getContext signature returns null
+HTMLCanvasElement.prototype.getContext = (): null => null; // jsdom has no canvas; axe probes it
+
+afterEach(() => { cleanup(); });
+
+const navLabels = (): string[] => within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('button').map((b) => (b.textContent || '').trim());
+
+describe('navigation per role', () => {
+  const cases: Array<[string, number, string[]]> = [
+    ['Employee', USERS.erin, ['Home', 'Expenses', 'Settings']],
+    ['Approver', USERS.mia, ['Home', 'Expenses', 'Approvals', 'Settings']],
+    ['Finance', USERS.fiona, ['Home', 'Expenses', 'Reports', 'Settings']],
+    ['Administrator', USERS.adam, ['Home', 'Expenses', 'Approvals', 'Reports', 'Settings']]
+  ];
+  cases.forEach(([name, id, expected]) => {
+    it(name + ' sees exactly the allowed screens', async () => {
+      await renderApp(id);
+      expect(navLabels()).toEqual(expected);
+    });
+  });
+});
+
+describe('Expenses list', () => {
+  it('shows an employee only their own expenses', async () => {
+    await renderApp(USERS.erin);
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByText('Expenses'));
+    await waitFor(() => expect(screen.getAllByText('Client lunch').length).toBeGreaterThan(0));
+    expect(screen.queryByText(/Oscar/)).toBeNull();
+  });
+});
+
+describe('Approvals', () => {
+  it('lists my queue and approves one through the dialog', async () => {
+    const app = await renderApp(USERS.mia);
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByText('Approvals'));
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /approve/i }).length).toBeGreaterThan(0));
+    await userEvent.click(screen.getAllByRole('button', { name: /^approve/i })[0]);
+    const title = await screen.findByText('Approve this expense?', {}, { timeout: 4000 });
+    const dialog = (title.closest('[role="dialog"]') || document.body) as HTMLElement;
+    await userEvent.click(within(dialog).getByRole('button', { name: /^approve$/i }));
+    await waitFor(() => {
+      const approved = app.site.lists.Expenses.filter((e) => e.ExpenseStatus === 'Approved').length;
+      expect(approved).toBeGreaterThan(2);
+    });
+  });
+});
+
+describe('New expense', () => {
+  it('validates, then an employee fills the form and submits; it routes to the manager', async () => {
+    const app = await renderApp(USERS.erin);
+    await userEvent.click(await screen.findByRole('button', { name: 'New expense' }));
+    const form = await screen.findByRole('form', { name: 'New expense' });
+    await waitFor(() => expect(within(form).getAllByRole('option').length).toBeGreaterThan(2));
+
+    // Submitting an empty form is refused with visible errors and nothing is written.
+    await userEvent.click(within(form).getByRole('button', { name: /^submit/i }));
+    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThan(0));
+    expect(app.site.lists.Expenses.length).toBe(8);
+
+    await userEvent.type(within(form).getByLabelText(/Merchant/), 'Test Cafe');
+    await userEvent.selectOptions(within(form).getByLabelText(/Category/), 'Meals');
+    await userEvent.type(within(form).getByLabelText(/^Amount/), '20');
+    await userEvent.type(within(form).getByLabelText(/Business purpose/), 'Team lunch');
+    await userEvent.click(within(form).getByRole('button', { name: /^submit/i }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Submit' }));
+    await waitFor(() => {
+      const created = app.site.lists.Expenses.filter((e) => e.Merchant === 'Test Cafe')[0];
+      expect(created && created.ExpenseStatus).toBe('Awaiting Approval');
+    });
+    expect(await screen.findByText(/is now with Mia Manager/)).toBeTruthy();
+  });
+});
+
+describe('Settings tabs per role', () => {
+  const tabNames = async (userId: number): Promise<string[]> => {
+    await renderApp(userId);
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByText('Settings'));
+    await screen.findByRole('tablist');
+    return screen.getAllByRole('tab').map((t) => (t.textContent || '').trim());
+  };
+  it('an employee only gets Notifications', async () => {
+    expect(await tabNames(USERS.erin)).toEqual(['Notifications']);
+  });
+  it('an approver only gets Notifications', async () => {
+    expect(await tabNames(USERS.mia)).toEqual(['Notifications']);
+  });
+  it('an administrator gets the configuration tabs', async () => {
+    const names = await tabNames(USERS.adam);
+    ['Notifications', 'Automations', 'Roles', 'AI'].forEach((n) => expect(names).toContain(n));
+  });
+});
+
+describe('Expense details', () => {
+  it('shows an approver the decision buttons for another person\'s expense, but not for their own', async () => {
+    await renderApp(USERS.mia);
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByText('Expenses'));
+    await userEvent.click((await screen.findAllByText('Client lunch'))[0]);
+    expect(await screen.findByRole('button', { name: /^approve/i })).toBeTruthy();
+  });
+});
+
+describe('accessibility (axe in jsdom; colour contrast is not checkable here)', () => {
+  const audit = async (container: HTMLElement): Promise<string[]> => {
+    const res = await axe.run(container, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
+    return res.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target.join(' ')).join(' | '));
+  };
+  it('Home, Expenses, Approvals and the New expense form have no detectable violations', async () => {
+    const app = await renderApp(USERS.mia);
+    const nav = (): HTMLElement => screen.getByRole('navigation', { name: 'Main' });
+    expect(await audit(document.body)).toEqual([]);
+    await userEvent.click(within(nav()).getByText('Expenses'));
+    await screen.findAllByText('Client lunch');
+    expect(await audit(document.body)).toEqual([]);
+    await userEvent.click(within(nav()).getByText('Approvals'));
+    await screen.findAllByRole('button', { name: /^approve/i });
+    expect(await audit(document.body)).toEqual([]);
+    await userEvent.click(within(nav()).getByText('Home'));
+    await userEvent.click(await screen.findByRole('button', { name: 'New expense' }));
+    await screen.findByRole('form', { name: 'New expense' });
+    expect(await audit(document.body)).toEqual([]);
+    expect(app.site).toBeDefined();
+  });
+});

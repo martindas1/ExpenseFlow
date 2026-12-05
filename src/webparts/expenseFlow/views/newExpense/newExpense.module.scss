@@ -1,0 +1,45 @@
+@import '../../styles/tokens';
+
+.layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: $space-5; align-items: start; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $space-4; }
+.actions { display: flex; flex-wrap: wrap; gap: $space-3; justify-content: flex-end; margin-top: $space-4; }
+.summary { @include card; padding: $space-4; border-color: #b42318; margin-bottom: $space-4;
+  &:focus-visible { @include focus-ring; }
+  h2 { margin: 0 0 $space-2; font-size: $font-md; color: #b42318; }
+  ul { margin: 0; padding-left: $space-5; }
+}
+.deptField { display: flex; flex-direction: column; gap: $space-1; margin-bottom: $space-4; }
+.deptLabel { font-size: $font-sm; font-weight: $weight-semibold; color: $color-text; }
+.readonly { font-size: $font-md; color: $color-text; padding: $space-2 0; }
+
+.checks { position: sticky; top: $space-4; }
+.checkGroup { margin-bottom: $space-4; }
+.checkGroup:last-child { margin-bottom: 0; }
+.checkTitle { margin: 0 0 $space-2; font-size: $font-sm; font-weight: $weight-semibold; color: $color-text-muted; text-transform: uppercase; letter-spacing: 0.04em; }
+.checkList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $space-2; }
+.checkItem { display: flex; gap: $space-2; align-items: flex-start; font-size: $font-md; color: $color-text; }
+.checkItem > :first-child { flex: 0 0 auto; margin-top: 1px; }
+.route { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $space-2; }
+.routeItem { display: flex; align-items: center; gap: $space-3; }
+.level { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: $color-accent-soft; color: $color-accent-hover; font-size: $font-xs; font-weight: $weight-semibold; }
+.muted { color: $color-text-muted; font-size: $font-sm; }
+
+.receipts { list-style: none; margin: 0 0 $space-3; padding: 0; display: flex; flex-direction: column; gap: $space-2; }
+.receiptRow { display: flex; align-items: center; justify-content: space-between; gap: $space-3; padding: $space-2 $space-3; border: 1px solid $color-border; border-radius: $radius-md; background: $color-bg; font-size: $font-sm; }
+.receiptName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.done { text-align: center; padding: $space-6 $space-5; max-width: 640px; margin: 0 auto; }
+.done:focus-visible, .doneTitle:focus-visible { @include focus-ring; }
+.doneTitle { margin: 0 0 $space-2; font-size: $font-xl; font-weight: $weight-semibold; }
+.doneNumber { font-size: $font-lg; font-weight: $weight-semibold; color: $color-accent-hover; margin-bottom: $space-3; }
+.doneRoute { text-align: left; margin: $space-4 auto; max-width: 460px; }
+.doneActions { display: flex; flex-wrap: wrap; gap: $space-3; justify-content: center; margin-top: $space-5; }
+
+@media (max-width: $breakpoint-tablet) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .checks { position: static; }
+}
+@media (max-width: $breakpoint-narrow) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .actions > * { flex: 1 1 100%; }
+}
