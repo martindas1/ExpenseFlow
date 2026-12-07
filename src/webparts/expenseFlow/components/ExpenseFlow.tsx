@@ -11,6 +11,7 @@ import { NavProvider } from '../context/NavContext';
 import { AppHeader } from './shell/AppHeader';
 import { AppRouter } from './shell/AppRouter';
 import { Sidebar } from './shell/Sidebar';
+import { DeepLinkHost } from '../views/details/DeepLinkDialog';
 
 export const HEADER_HEIGHT = 88;
 
@@ -101,6 +102,7 @@ const ExpenseFlow: React.FC<IExpenseFlowProps> = (props) => (
           <LayerHostContext.Provider value={LAYER_HOST_ID}>
             <ToastProvider>
               <ExpenseFlowShell {...props} />
+              <DeepLinkHost expenseId={props.deepLinkExpenseId} onClosed={props.onDeepLinkClosed} />
             </ToastProvider>
           </LayerHostContext.Provider>
         </NavProvider>

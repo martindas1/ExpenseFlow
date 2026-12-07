@@ -128,7 +128,7 @@ describe('accessibility (axe in jsdom; colour contrast is not checkable here)', 
     await screen.findByRole('form', { name: 'New expense' });
     expect(await audit(document.body)).toEqual([]);
     expect(app.site).toBeDefined();
-  });
+  }, 60000); // four axe audits across four screens
 });
 
 describe('Home paging', () => {
@@ -153,5 +153,41 @@ describe('Home paging', () => {
     await renderApp(USERS.erin); // Erin has exactly 4
     await screen.findByRole('table', { name: 'Recent expenses' });
     expect(screen.queryByRole('navigation', { name: /Pagination/ })).toBeNull();
+  });
+});
+
+describe('Deep link popup', () => {
+  it('opens the expense as a popup, and shows the decision buttons to the approver it is waiting on', async () => {
+    const site = buildSite();
+    const row = site.lists.Expenses.filter((e) => e.ExpenseStatus === 'Awaiting Approval')[0];
+    await renderApp(USERS.mia, { site, deepLinkExpenseId: row.Id as number });
+    const region = await screen.findByRole('region', { name: 'Expense details' }, { timeout: 4000 });
+    await waitFor(() => expect(within(region).getByText(/Business purpose/)).toBeTruthy());
+    expect(await screen.findByRole('button', { name: 'Open full details' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Expense details' })).toBeNull());
+  });
+
+  it('does not reveal an expense the person may not see', async () => {
+    const site = buildSite();
+    const others = site.lists.Expenses.filter((e) => e.EmployeeId === USERS.oscar)[0];
+    await renderApp(USERS.erin, { site, deepLinkExpenseId: others.Id as number });
+    expect(await screen.findByText('Expense not found', {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+  });
+
+  it('opens the full details screen from the popup', async () => {
+    const site = buildSite();
+    const mine = site.lists.Expenses.filter((e) => e.EmployeeId === USERS.erin)[0];
+    await renderApp(USERS.erin, { site, deepLinkExpenseId: mine.Id as number });
+    await userEvent.click(await screen.findByRole('button', { name: 'Open full details' }));
+    expect(await screen.findByRole('tablist', { name: 'Expense sections' })).toBeTruthy();
+  });
+
+  it('shows no popup without a deep link', async () => {
+    await renderApp(USERS.erin);
+    expect(screen.queryByRole('region', { name: 'Expense details' })).toBeNull();
   });
 });

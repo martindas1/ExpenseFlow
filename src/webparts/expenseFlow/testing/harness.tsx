@@ -9,14 +9,14 @@ import { buildSite } from './seed';
 export interface IApp extends RenderResult { site: FakeSharePoint; }
 
 /** Renders the REAL app (shell, providers, router, views, services) over the in-memory site, as the given user. */
-export async function renderApp(userId: number, opts: { isSiteOwner?: boolean; site?: FakeSharePoint } = {}): Promise<IApp> {
+export async function renderApp(userId: number, opts: { isSiteOwner?: boolean; site?: FakeSharePoint; deepLinkExpenseId?: number } = {}): Promise<IApp> {
   const site = opts.site || buildSite();
   site.currentUserId = userId;
   const services = createServices(site.asSpfi());
   const result = render(
     <ExpenseFlow
       description="" isDarkTheme={false} environmentMessage="" userDisplayName="Test" domElement={document.createElement('div')}
-      onEditPage={() => false} isSiteOwner={!!opts.isSiteOwner} isEditMode={false} services={services} companyName="Acme"
+      onEditPage={() => false} isSiteOwner={!!opts.isSiteOwner} isEditMode={false} services={services} companyName="Acme" deepLinkExpenseId={opts.deepLinkExpenseId}
     />
   );
   // Wait for the role lookup to finish (the sidebar appears once access is known).
