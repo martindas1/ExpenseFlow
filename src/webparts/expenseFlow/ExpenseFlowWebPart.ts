@@ -14,6 +14,7 @@ import { spfi, SPFx } from '@pnp/sp';
 import { createServices, IServices } from './services';
 import ExpenseFlow, { HEADER_HEIGHT } from './components/ExpenseFlow';
 import { IExpenseFlowProps } from './components/IExpenseFlowProps';
+import { clearDeepLink, readDeepLink } from './utils/deepLink';
 
 const DEFAULT_COMPANY = 'Redfern Capital Partners';
 
@@ -43,7 +44,9 @@ export default class ExpenseFlowWebPart extends BaseClientSideWebPart<IExpenseFl
         isSiteOwner: this._isSiteOwner,
         isEditMode: this.displayMode === DisplayMode.Edit,
         services: this._services,
-        companyName: this.properties.companyName || DEFAULT_COMPANY
+        companyName: this.properties.companyName || DEFAULT_COMPANY,
+        deepLinkExpenseId: readDeepLink(window.location.search),
+        onDeepLinkClosed: clearDeepLink
       }
     );
 
