@@ -374,6 +374,21 @@ describe('ExpenseID text column on child lists', () => {
     });
   });
 
+  it('the parent Expenses row carries it too', async () => {
+    const site = buildSite();
+    const erin = await as(site, USERS.erin);
+    const id = await draft(erin, 60, 1);
+    expect(site.find('Expenses', id)!.ExpenseID).toBe(String(id));
+  });
+
+  it('a parent list without the column still saves the draft', async () => {
+    const site = buildSite();
+    site.missingColumns = { Expenses: ['ExpenseID'] };
+    const erin = await as(site, USERS.erin);
+    const id = await draft(erin, 60, 1);
+    expect(site.find('Expenses', id)!.ExpenseID).toBeUndefined();
+  });
+
   it('a list without the column still saves (the lookup stays the real link)', async () => {
     const site = buildSite();
     site.missingColumns = { 'Expense Approvals': ['ExpenseID'], 'Expense History': ['ExpenseID'], 'Expense Notifications': ['ExpenseID'], 'Expense Receipts': ['ExpenseID'] };
