@@ -10,7 +10,7 @@ export function expenseKey(expenseId: number): { ExpenseID: string } {
   return { ExpenseID: String(expenseId) };
 }
 
-function isMissingKeyColumn(e: unknown): boolean {
+export function isMissingKeyColumn(e: unknown): boolean {
   const message = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
   return message.indexOf(EXPENSE_KEY_FIELD) >= 0 || /does not exist|not exist on type/i.test(message);
 }

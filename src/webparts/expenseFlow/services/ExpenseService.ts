@@ -1,4 +1,5 @@
 /* eslint-disable @rushstack/no-new-null -- raw SharePoint REST payloads use null for empty fields */
+import { expenseKey, isMissingKeyColumn } from './expenseKey';
 import { SPFI } from '@pnp/sp';
 import {
   ExpenseStatus, IAccess, IExpense, IPolicyFlag, PolicyStatus, ReceiptStatus
@@ -208,9 +209,13 @@ export class ExpenseService {
     payload.ExpenseStatus = 'Draft';
     payload.ReceiptStatus = 'Missing';
     payload.PolicyStatus = 'Not Checked';
-    const result = await this.sp.web.lists.getByTitle(SPECS.expenses.title).items.add(payload);
+    const list = this.sp.web.lists.getByTitle(SPECS.expenses.title);
+    const result = await list.items.add(payload);
     const created: { Id?: number; id?: number } = result;
-    return (created.Id !== undefined ? created.Id : created.id) as number;
+    const id = (created.Id !== undefined ? created.Id : created.id) as number;
+    // The parent carries the same ExpenseID text as its children. SharePoint only knows the ID after the add, so it is stamped right after.
+    try { await list.items.getById(id).update(expenseKey(id)); } catch (e) { if (!isMissingKeyColumn(e)) { throw e; } }
+    return id;
   }
 
   /** Edits an expense's own fields; only the owner, and only while Draft or Returned for Changes. */
