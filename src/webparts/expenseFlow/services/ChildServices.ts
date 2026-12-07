@@ -1,4 +1,5 @@
 /* eslint-disable @rushstack/no-new-null -- raw SharePoint REST payloads use null for empty fields */
+import { saveWithExpenseKey } from './expenseKey';
 import { SPFI } from '@pnp/sp';
 import '@pnp/sp/folders';
 import '@pnp/sp/files';
@@ -50,10 +51,11 @@ export class ReimbursementService {
   }
   /** Raw insert. Callers (PaymentService) have already checked permission and the expense state. */
   public async create(row: { title: string; expenseId: number; payeeId: number; amount: number; method: PaymentMethod; scheduledDate: string; batchId: string }): Promise<number> {
-    const result = await this.sp.web.lists.getByTitle(SPECS.reimbursements.title).items.add({
+    const list = this.sp.web.lists.getByTitle(SPECS.reimbursements.title);
+    const result = await saveWithExpenseKey({
       Title: row.title, ExpenseId: row.expenseId, PayeeId: row.payeeId, Amount: row.amount, ReimbursementStatus: 'Scheduled',
       PaymentMethod: row.method, ScheduledDate: row.scheduledDate, BatchId: row.batchId
-    });
+    }, row.expenseId, (d) => list.items.add(d));
     const created: { Id?: number; id?: number } = result;
     return (created.Id !== undefined ? created.Id : created.id) as number;
   }
@@ -101,7 +103,8 @@ export class HistoryService {
     if (entry.toStatus) { payload.ToStatus = entry.toStatus; }
     if (entry.actorId !== undefined) { payload.ActorId = entry.actorId; }
     if (entry.details) { payload.Details = entry.details; }
-    await this.sp.web.lists.getByTitle(SPECS.history.title).items.add(payload);
+    const list = this.sp.web.lists.getByTitle(SPECS.history.title);
+    await saveWithExpenseKey(payload, entry.expenseId, (d) => list.items.add(d));
   }
 }
 
@@ -113,9 +116,10 @@ export class CommentService {
   public constructor(private sp: SPFI) {}
   /** Raw insert. Callers (ExpenseActionService) have already checked that the user may see the expense. */
   public async add(expenseId: number, type: CommentType, text: string, isInternal: boolean): Promise<void> {
-    await this.sp.web.lists.getByTitle(SPECS.comments.title).items.add({
+    const list = this.sp.web.lists.getByTitle(SPECS.comments.title);
+    await saveWithExpenseKey({
       Title: text.length > 60 ? text.slice(0, 57) + '...' : text, ExpenseId: expenseId, CommentType: type, IsInternal: isInternal, CommentText: text
-    });
+    }, expenseId, (d) => list.items.add(d));
   }
   public async forExpense(expenseId: number, includeInternal: boolean): Promise<IComment[]> {
     const rows = await readAll<IRawComment>(this.sp, SPECS.comments, { filter: 'ExpenseId eq ' + expenseId, orderBy: 'Created' });
@@ -143,10 +147,11 @@ export class NotificationService {
     }));
   }
   public async add(recipientId: number, expenseId: number, type: NotificationType, title: string, message: string, actionLabel: string = ''): Promise<void> {
-    await this.sp.web.lists.getByTitle(SPECS.notifications.title).items.add({
+    const list = this.sp.web.lists.getByTitle(SPECS.notifications.title);
+    await saveWithExpenseKey({
       Title: title, RecipientId: recipientId, ExpenseId: expenseId, NotificationType: type, Message: message,
       ActionLabel: actionLabel, IsRead: false, SentDate: new Date().toISOString(), Channels: ['In-App']
-    });
+    }, expenseId, (d) => list.items.add(d));
   }
   /** Reminder notifications sent since a moment (used to avoid reminding twice). */
   public async recentReminders(sinceIso: string): Promise<INotification[]> {
@@ -220,7 +225,7 @@ export class ReceiptService {
     const uploaded = this.sp.web.getFileByServerRelativePath(added.ServerRelativeUrl);
     try {
       const item = await uploaded.getItem<{ Id: number }>('Id');
-      await item.update({ ExpenseId: expenseId, DocumentType: documentType });
+      await saveWithExpenseKey({ ExpenseId: expenseId, DocumentType: documentType }, expenseId, (d) => item.update(d));
       return { id: item.Id, name: added.Name, serverRelativeUrl: added.ServerRelativeUrl, expenseId, documentType };
     } catch (e) {
       try { await uploaded.delete(); } catch { /* best effort */ }
