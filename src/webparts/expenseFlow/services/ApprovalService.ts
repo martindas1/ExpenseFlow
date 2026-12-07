@@ -1,4 +1,5 @@
 /* eslint-disable @rushstack/no-new-null -- raw SharePoint REST payloads use null for empty fields */
+import { saveWithExpenseKey } from './expenseKey';
 import { SPFI } from '@pnp/sp';
 import { ApprovalStatus, IApproval } from '../models/types';
 import { SPECS } from './listSpecs';
@@ -39,9 +40,10 @@ export class ApprovalService {
 
   /** Creates the Pending row for one approval level (used when an expense is routed). */
   public async createPending(expenseId: number, approverId: number, level: number, title: string): Promise<number> {
-    const result = await this.sp.web.lists.getByTitle(SPECS.approvals.title).items.add({
-      Title: title, ExpenseId: expenseId, ApproverId: approverId, ApprovalLevel: level, ApprovalStatus: 'Pending'
-    });
+    const list = this.sp.web.lists.getByTitle(SPECS.approvals.title);
+    const result = await saveWithExpenseKey(
+      { Title: title, ExpenseId: expenseId, ApproverId: approverId, ApprovalLevel: level, ApprovalStatus: 'Pending' }, expenseId, (d) => list.items.add(d)
+    );
     const created: { Id?: number; id?: number } = result;
     return (created.Id !== undefined ? created.Id : created.id) as number;
   }

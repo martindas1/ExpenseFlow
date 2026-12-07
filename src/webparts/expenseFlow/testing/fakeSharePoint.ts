@@ -101,7 +101,15 @@ export class FakeSharePoint {
   public uploads: string[] = [];
   /** Every request made, "LIST: filter" style, so tests can assert on what the services asked for. */
   public log: string[] = [];
+  /** Columns a list does NOT have; saving a payload that includes one fails the way SharePoint does. */
+  public missingColumns: { [title: string]: string[] } = {};
   private nextId: { [title: string]: number } = {};
+
+  public assertColumns(title: string, data: { [field: string]: unknown }): void {
+    (this.missingColumns[title] || []).forEach((c) => {
+      if (c in data) { throw new Error("The field or property '" + c + "' does not exist on list " + title + '.'); }
+    });
+  }
 
   public addUser(id: number, title: string): void {
     this.users.push({ Id: id, Title: title, EMail: title.toLowerCase().replace(/\s+/g, '.') + '@example.test', PrincipalType: 1 });
@@ -119,6 +127,7 @@ export class FakeSharePoint {
   }
 
   private insert(title: string, data: { [field: string]: unknown }): Row {
+    this.assertColumns(title, data);
     const rows = this.lists[title] || (this.lists[title] = []);
     const wanted = typeof data.Id === 'number' ? data.Id : undefined;
     const current = this.nextId[title] !== undefined ? this.nextId[title] : rows.reduce((m, r) => Math.max(m, r.Id), 0);
@@ -190,6 +199,7 @@ export class FakeSharePoint {
     q.update = (payload: { [k: string]: unknown }) => {
       const row = this.find(title, id);
       if (!row) { return Promise.reject(new Error('404: item ' + id + ' not found in ' + title)); }
+      try { this.assertColumns(title, payload); } catch (e) { return Promise.reject(e); }
       Object.keys(payload).forEach((k) => { row[k] = payload[k]; });
       return Promise.resolve();
     };
@@ -261,7 +271,7 @@ export class FakeSharePoint {
         getItem: (): Promise<unknown> => {
           const row = site.list('Expense Receipts').filter((r) => r.FileRef === url)[0];
           if (!row) { return Promise.reject(new Error('File not found')); }
-          return Promise.resolve({ Id: row.Id, update: (p: { [k: string]: unknown }) => { Object.keys(p).forEach((k) => { row[k] = p[k]; }); return Promise.resolve(); } });
+          return Promise.resolve({ Id: row.Id, update: (p: { [k: string]: unknown }) => { try { site.assertColumns('Expense Receipts', p); } catch (e) { return Promise.reject(e); } Object.keys(p).forEach((k) => { row[k] = p[k]; }); return Promise.resolve(); } });
         },
         delete: (): Promise<void> => {
           const rows = site.list('Expense Receipts'); const at = rows.map((r) => r.FileRef).indexOf(url);

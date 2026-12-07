@@ -1,4 +1,5 @@
 /* eslint-disable @rushstack/no-new-null -- raw SharePoint REST payloads use null for empty fields */
+import { saveWithExpenseKey } from './expenseKey';
 import { SPFI } from '@pnp/sp';
 import type { PrincipalSource, PrincipalType } from '@pnp/sp';
 import '@pnp/sp/site-users/web';
@@ -198,10 +199,11 @@ export class AiSuggestionService {
   /** Stores a provider's draft as a Pending suggestion. */
   public async record(expenseId: number, action: AiAdvisoryAction, draft: IAiSuggestionDraft): Promise<void> {
     assertAiAllowed('AI', action);
-    await this.sp.web.lists.getByTitle(SPECS.aiSuggestions.title).items.add({
+    const list = this.sp.web.lists.getByTitle(SPECS.aiSuggestions.title);
+    await saveWithExpenseKey({
       Title: draft.type + ' suggestion', ExpenseId: expenseId, SuggestionType: draft.type,
       SuggestedValue: draft.suggestedValue, Confidence: draft.confidence, Decision: 'Pending'
-    });
+    }, expenseId, (d) => list.items.add(d));
     await this.history.add({
       expenseId, eventType: 'AI Suggestion', actorType: 'AI', details: draft.type + ': ' + draft.suggestedValue
     });

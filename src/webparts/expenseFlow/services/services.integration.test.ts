@@ -3,6 +3,7 @@ import { FakeSharePoint } from '../testing/fakeSharePoint';
 import { USERS, buildSite } from '../testing/seed';
 import { IPerson } from '../models/types';
 import { todayIso } from '../utils/expenseForm';
+import { saveWithExpenseKey } from './expenseKey';
 import { IServices, createServices } from './index';
 
 /**
@@ -353,5 +354,41 @@ describe('run automations now', () => {
 
     const mia = await as(site, USERS.mia);
     await expect(mia.services.automationRunner.run(mia.access, money)).rejects.toThrow(/Administrator/);
+  });
+});
+
+describe('ExpenseID text column on child lists', () => {
+  const CHILD_LISTS = ['Expense Approvals', 'Expense History', 'Expense Comments', 'Expense Notifications', 'Expense Receipts'];
+
+  it('every new child row carries the expense id as text', async () => {
+    const site = buildSite();
+    const erin = await as(site, USERS.erin);
+    const id = await draft(erin, 60, 1);
+    await erin.services.submission.submit(erin.access, erin.user, id, money);
+    await erin.services.actions.addReceipt(erin.access, id, pdf(), money);
+    await erin.services.actions.addComment(erin.access, id, 'please look', false);
+    CHILD_LISTS.forEach((title) => {
+      const rows = site.lists[title].filter((r) => r.ExpenseId === id);
+      expect(rows.length).toBeGreaterThan(0);
+      rows.forEach((r) => expect(r.ExpenseID).toBe(String(id)));
+    });
+  });
+
+  it('a list without the column still saves (the lookup stays the real link)', async () => {
+    const site = buildSite();
+    site.missingColumns = { 'Expense Approvals': ['ExpenseID'], 'Expense History': ['ExpenseID'], 'Expense Notifications': ['ExpenseID'], 'Expense Receipts': ['ExpenseID'] };
+    const erin = await as(site, USERS.erin);
+    const id = await draft(erin, 60, 1);
+    const held = await erin.services.submission.submit(erin.access, erin.user, id, money);
+    expect(held.expense.status).toBe('Missing Receipt');
+    const released = await erin.services.actions.addReceipt(erin.access, id, pdf(), money);
+    expect(released!.expense.status).toBe('Awaiting Approval');
+    const approvals = site.lists['Expense Approvals'].filter((r) => r.ExpenseId === id);
+    expect(approvals.length).toBe(1);
+    expect(approvals[0].ExpenseID).toBeUndefined();
+  });
+
+  it('an unrelated failure is not swallowed', async () => {
+    await expect(saveWithExpenseKey({ A: 1 }, 5, () => Promise.reject(new Error('403 forbidden')))).rejects.toThrow('403');
   });
 });
