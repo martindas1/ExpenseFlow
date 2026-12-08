@@ -46,7 +46,8 @@ export const DeepLinkDialog: React.FC<IDeepLinkDialogProps> = ({ expenseId, onCl
   const facts: IExpenseFacts | undefined = e ? {
     employeeId: e.employee ? e.employee.id : undefined, status: e.status, currentApproverId: e.currentApprover ? e.currentApprover.id : undefined
   } : undefined;
-  const can = (a: 'approve' | 'reject' | 'return'): boolean => !!facts && role.can(a, 'expense', facts);
+  // While the expense is being (re)loaded the buttons are hidden: they could belong to a state that has already changed.
+  const can = (a: 'approve' | 'reject' | 'return'): boolean => !state.loading && !!facts && role.can(a, 'expense', facts);
 
   const openFull = (): void => { onClose(); navigate('details', expenseId); };
   const copyLink = (): void => {
@@ -87,8 +88,9 @@ export const DeepLinkDialog: React.FC<IDeepLinkDialogProps> = ({ expenseId, onCl
         </div>
       </FluentDialog>
       <DecisionDialog
-        decision={decision} expense={e} onClose={() => setDecision(undefined)}
-        onDone={(message, warnings) => { setDecision(undefined); toast.show(message); warnings.forEach((w) => toast.show(w, 'error')); data.reload(); setTick((t) => t + 1); }}
+        decision={decision} expense={e} onClose={() => { setDecision(undefined); setTick((t) => t + 1); }}
+        // A decision is final for this popup: close it (the result is in the message) so it can never offer the same action again.
+        onDone={(message, warnings) => { setDecision(undefined); toast.show(message); warnings.forEach((w) => toast.show(w, 'error')); data.reload(); onClose(); }}
       />
     </>
   );

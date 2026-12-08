@@ -170,6 +170,21 @@ describe('Deep link popup', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Expense details' })).toBeNull());
   });
 
+  it('after the approver decides, the popup closes and the same link no longer offers the buttons', async () => {
+    const site = buildSite();
+    const row = site.lists.Expenses.filter((e) => e.ExpenseStatus === 'Awaiting Approval' && e.CurrentApproverId === USERS.mia)[0];
+    await renderApp(USERS.mia, { site, deepLinkExpenseId: row.Id as number });
+    await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
+    const title = await screen.findByText('Approve this expense?', {}, { timeout: 4000 });
+    await userEvent.click(within((title.closest('[role="dialog"]') || document.body) as HTMLElement).getByRole('button', { name: /^approve$/i }));
+    await waitFor(() => expect(site.find('Expenses', row.Id as number)!.ExpenseStatus).not.toBe('Awaiting Approval'));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Expense details' })).toBeNull());
+    cleanup();
+    await renderApp(USERS.mia, { site, deepLinkExpenseId: row.Id as number });
+    await screen.findByRole('button', { name: 'Open full details' }, { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+  });
+
   it('does not reveal an expense the person may not see', async () => {
     const site = buildSite();
     const others = site.lists.Expenses.filter((e) => e.EmployeeId === USERS.oscar)[0];
