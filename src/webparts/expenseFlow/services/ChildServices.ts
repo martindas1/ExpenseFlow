@@ -52,7 +52,7 @@ export class ReimbursementService {
   /** Raw insert. Callers (PaymentService) have already checked permission and the expense state. */
   public async create(row: { title: string; expenseId: number; payeeId: number; amount: number; method: PaymentMethod; scheduledDate: string; batchId: string }): Promise<number> {
     const list = this.sp.web.lists.getByTitle(SPECS.reimbursements.title);
-    const result = await saveWithExpenseKey({
+    const result = await saveWithExpenseKey(this.sp, {
       Title: row.title, ExpenseId: row.expenseId, PayeeId: row.payeeId, Amount: row.amount, ReimbursementStatus: 'Scheduled',
       PaymentMethod: row.method, ScheduledDate: row.scheduledDate, BatchId: row.batchId
     }, row.expenseId, (d) => list.items.add(d));
@@ -104,7 +104,7 @@ export class HistoryService {
     if (entry.actorId !== undefined) { payload.ActorId = entry.actorId; }
     if (entry.details) { payload.Details = entry.details; }
     const list = this.sp.web.lists.getByTitle(SPECS.history.title);
-    await saveWithExpenseKey(payload, entry.expenseId, (d) => list.items.add(d));
+    await saveWithExpenseKey(this.sp, payload, entry.expenseId, (d) => list.items.add(d));
   }
 }
 
@@ -117,7 +117,7 @@ export class CommentService {
   /** Raw insert. Callers (ExpenseActionService) have already checked that the user may see the expense. */
   public async add(expenseId: number, type: CommentType, text: string, isInternal: boolean): Promise<void> {
     const list = this.sp.web.lists.getByTitle(SPECS.comments.title);
-    await saveWithExpenseKey({
+    await saveWithExpenseKey(this.sp, {
       Title: text.length > 60 ? text.slice(0, 57) + '...' : text, ExpenseId: expenseId, CommentType: type, IsInternal: isInternal, CommentText: text
     }, expenseId, (d) => list.items.add(d));
   }
@@ -148,7 +148,7 @@ export class NotificationService {
   }
   public async add(recipientId: number, expenseId: number, type: NotificationType, title: string, message: string, actionLabel: string = ''): Promise<void> {
     const list = this.sp.web.lists.getByTitle(SPECS.notifications.title);
-    await saveWithExpenseKey({
+    await saveWithExpenseKey(this.sp, {
       Title: title, RecipientId: recipientId, ExpenseId: expenseId, NotificationType: type, Message: message,
       ActionLabel: actionLabel, IsRead: false, SentDate: new Date().toISOString(), Channels: ['In-App']
     }, expenseId, (d) => list.items.add(d));
@@ -225,7 +225,7 @@ export class ReceiptService {
     const uploaded = this.sp.web.getFileByServerRelativePath(added.ServerRelativeUrl);
     try {
       const item = await uploaded.getItem<{ Id: number }>('Id');
-      await saveWithExpenseKey({ ExpenseId: expenseId, DocumentType: documentType }, expenseId, (d) => item.update(d));
+      await saveWithExpenseKey(this.sp, { ExpenseId: expenseId, DocumentType: documentType }, expenseId, (d) => item.update(d));
       return { id: item.Id, name: added.Name, serverRelativeUrl: added.ServerRelativeUrl, expenseId, documentType };
     } catch (e) {
       try { await uploaded.delete(); } catch { /* best effort */ }

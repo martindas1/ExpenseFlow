@@ -357,41 +357,39 @@ describe('run automations now', () => {
   });
 });
 
-describe('ExpenseID text column on child lists', () => {
+describe('ExpenseID text column = the expense number, on every list', () => {
   const CHILD_LISTS = ['Expense Approvals', 'Expense History', 'Expense Comments', 'Expense Notifications', 'Expense Receipts'];
 
-  it('every new child row carries the expense id as text', async () => {
+  it('a draft has no number, so its rows have no ExpenseID yet', async () => {
     const site = buildSite();
     const erin = await as(site, USERS.erin);
     const id = await draft(erin, 60, 1);
-    await erin.services.submission.submit(erin.access, erin.user, id, money);
-    await erin.services.actions.addReceipt(erin.access, id, pdf(), money);
-    await erin.services.actions.addComment(erin.access, id, 'please look', false);
-    CHILD_LISTS.forEach((title) => {
-      const rows = site.lists[title].filter((r) => r.ExpenseId === id);
-      expect(rows.length).toBeGreaterThan(0);
-      rows.forEach((r) => expect(r.ExpenseID).toBe(String(id)));
-    });
-  });
-
-  it('the parent Expenses row carries it too', async () => {
-    const site = buildSite();
-    const erin = await as(site, USERS.erin);
-    const id = await draft(erin, 60, 1);
-    expect(site.find('Expenses', id)!.ExpenseID).toBe(String(id));
-  });
-
-  it('a parent list without the column still saves the draft', async () => {
-    const site = buildSite();
-    site.missingColumns = { Expenses: ['ExpenseID'] };
-    const erin = await as(site, USERS.erin);
-    const id = await draft(erin, 60, 1);
+    site.lists['Expense History'].filter((r) => r.ExpenseId === id).forEach((r) => expect(r.ExpenseID).toBeUndefined());
     expect(site.find('Expenses', id)!.ExpenseID).toBeUndefined();
   });
 
-  it('a list without the column still saves (the lookup stays the real link)', async () => {
+  it('on submit the number is copied to the Expenses row and every child row, including those written as a draft', async () => {
     const site = buildSite();
-    site.missingColumns = { 'Expense Approvals': ['ExpenseID'], 'Expense History': ['ExpenseID'], 'Expense Notifications': ['ExpenseID'], 'Expense Receipts': ['ExpenseID'] };
+    const erin = await as(site, USERS.erin);
+    const id = await draft(erin, 60, 1);
+    await erin.services.actions.addComment(erin.access, id, 'as a draft', false);
+    await erin.services.submission.submit(erin.access, erin.user, id, money);
+    await erin.services.actions.addReceipt(erin.access, id, pdf(), money);
+    await erin.services.actions.addComment(erin.access, id, 'please look', false);
+    const number = site.find('Expenses', id)!.ExpenseNumber as string;
+    expect(number).toMatch(/^EXP-\d{4}-\d{4}$/);
+    expect(site.find('Expenses', id)!.ExpenseID).toBe(number);
+    CHILD_LISTS.forEach((title) => {
+      const rows = site.lists[title].filter((r) => r.ExpenseId === id);
+      expect(rows.length).toBeGreaterThan(0);
+      rows.forEach((r) => expect(r.ExpenseID).toBe(number));
+    });
+    expect(site.lists['Expense History'].filter((r) => r.ExpenseId === id && r.EventType === 'Created').length).toBe(1);
+  });
+
+  it('lists without the column still save (the lookup stays the real link)', async () => {
+    const site = buildSite();
+    site.missingColumns = { Expenses: ['ExpenseID'], 'Expense Approvals': ['ExpenseID'], 'Expense History': ['ExpenseID'], 'Expense Notifications': ['ExpenseID'], 'Expense Receipts': ['ExpenseID'] };
     const erin = await as(site, USERS.erin);
     const id = await draft(erin, 60, 1);
     const held = await erin.services.submission.submit(erin.access, erin.user, id, money);
@@ -403,7 +401,21 @@ describe('ExpenseID text column on child lists', () => {
     expect(approvals[0].ExpenseID).toBeUndefined();
   });
 
+  it('Run automations corrects older values (numeric ids, empty) to the number, then finds nothing more to fix', async () => {
+    const site = buildSite();
+    site.lists['Expense Approvals'][0].ExpenseID = String(site.lists['Expense Approvals'][0].ExpenseId); // the old numeric format
+    const adam = await as(site, USERS.adam);
+    const first = await adam.services.automationRunner.run(adam.access, money);
+    expect(first.idsFixed).toBeGreaterThan(0);
+    const numberOf = (id: unknown): string => site.find('Expenses', id as number)!.ExpenseNumber as string;
+    ['Expense Approvals', 'Expense History', 'Expense Notifications'].forEach((title) => {
+      site.lists[title].filter((r) => r.ExpenseId && numberOf(r.ExpenseId)).forEach((r) => expect(r.ExpenseID).toBe(numberOf(r.ExpenseId)));
+    });
+    expect((await adam.services.automationRunner.run(adam.access, money)).idsFixed).toBe(0);
+  });
+
   it('an unrelated failure is not swallowed', async () => {
-    await expect(saveWithExpenseKey({ A: 1 }, 5, () => Promise.reject(new Error('403 forbidden')))).rejects.toThrow('403');
+    const site = buildSite();
+    await expect(saveWithExpenseKey(site.asSpfi(), { A: 1 }, 2, () => Promise.reject(new Error('403 forbidden')))).rejects.toThrow('403');
   });
 });

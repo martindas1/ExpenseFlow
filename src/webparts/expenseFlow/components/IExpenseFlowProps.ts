@@ -15,8 +15,8 @@ export interface IExpenseFlowProps {
   services: IServices;
   /** Shown at the top of the sidebar (web part property). */
   companyName: string;
-  /** Expense id from a deep link (?expenseId=12); opens as a popup once the app is ready. */
-  deepLinkExpenseId?: number;
+  /** Value of a deep link (?ExpenseID=EXP-2026-0018 or an id); opens as a popup once the app is ready. */
+  deepLink?: string;
   /** Called when the popup is closed, so the host can drop the id from the address bar. */
   onDeepLinkClosed?: () => void;
 }

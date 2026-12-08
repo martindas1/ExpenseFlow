@@ -77,7 +77,7 @@ describe('New expense', () => {
       expect(created && created.ExpenseStatus).toBe('Awaiting Approval');
     });
     expect(await screen.findByText(/is now with Mia Manager/)).toBeTruthy();
-  });
+  }, 30000); // types into the whole form
 });
 
 describe('Settings tabs per role', () => {
@@ -183,6 +183,16 @@ describe('Deep link popup', () => {
     await renderApp(USERS.mia, { site, deepLinkExpenseId: row.Id as number });
     await screen.findByRole('button', { name: 'Open full details' }, { timeout: 4000 });
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+  });
+
+  it('opens by the expense number (the ExpenseID value), and says not found for an unknown one', async () => {
+    const site = buildSite();
+    await renderApp(USERS.mia, { site, deepLink: 'EXP-2026-0002' });
+    const region = await screen.findByRole('region', { name: 'Expense details' }, { timeout: 4000 });
+    await waitFor(() => expect(within(region).getByText('EXP-2026-0002')).toBeTruthy());
+    cleanup();
+    await renderApp(USERS.mia, { site, deepLink: 'EXP-2026-9999' });
+    expect(await screen.findByText('Expense not found', {}, { timeout: 4000 })).toBeTruthy();
   });
 
   it('does not reveal an expense the person may not see', async () => {

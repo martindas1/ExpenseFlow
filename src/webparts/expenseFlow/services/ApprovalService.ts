@@ -41,7 +41,7 @@ export class ApprovalService {
   /** Creates the Pending row for one approval level (used when an expense is routed). */
   public async createPending(expenseId: number, approverId: number, level: number, title: string): Promise<number> {
     const list = this.sp.web.lists.getByTitle(SPECS.approvals.title);
-    const result = await saveWithExpenseKey(
+    const result = await saveWithExpenseKey(this.sp, 
       { Title: title, ExpenseId: expenseId, ApproverId: approverId, ApprovalLevel: level, ApprovalStatus: 'Pending' }, expenseId, (d) => list.items.add(d)
     );
     const created: { Id?: number; id?: number } = result;

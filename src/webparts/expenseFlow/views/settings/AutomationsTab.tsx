@@ -50,6 +50,7 @@ export const AutomationsTab: React.FC = () => {
               <ul className={styles.report}>
                 <li>{report.routed} stuck expense{report.routed === 1 ? '' : 's'} routed.</li>
                 <li>{report.remindersSent} reminder{report.remindersSent === 1 ? '' : 's'} sent.</li>
+                {report.idsFixed > 0 && <li>{report.idsFixed} ExpenseID value{report.idsFixed === 1 ? '' : 's'} corrected.</li>}
                 {report.routeFailures.map((f) => <li key={f.expenseId}>Expense #{f.expenseId} could not be routed: {f.reason}</li>)}
                 {report.skippedRules.map((s) => <li key={s.title}>Rule &quot;{s.title}&quot; was not run: {s.note}</li>)}
                 {report.warnings.map((w) => <li key={w}>{w}</li>)}

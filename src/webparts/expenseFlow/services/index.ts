@@ -89,6 +89,6 @@ export function createServices(sp: SPFI): IServices {
     decisions: new ApprovalDecisionService({ expenses, approvals, comments, notifications, workflow, submission }),
     payments: new PaymentService({ expenses, reimbursements, history, notifications, workflow }),
     adminEdit: new AdminEditService(sp),
-    automationRunner: new AutomationRunner(expenses, new AutomationService(sp), notifications, submission)
+    automationRunner: new AutomationRunner(expenses, new AutomationService(sp), notifications, submission, sp)
   };
 }

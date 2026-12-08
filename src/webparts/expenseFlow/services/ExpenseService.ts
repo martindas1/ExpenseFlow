@@ -1,5 +1,5 @@
 /* eslint-disable @rushstack/no-new-null -- raw SharePoint REST payloads use null for empty fields */
-import { expenseKey, isMissingKeyColumn } from './expenseKey';
+import { stampExpenseKey } from './expenseKey';
 import { SPFI } from '@pnp/sp';
 import {
   ExpenseStatus, IAccess, IExpense, IPolicyFlag, PolicyStatus, ReceiptStatus
@@ -209,13 +209,9 @@ export class ExpenseService {
     payload.ExpenseStatus = 'Draft';
     payload.ReceiptStatus = 'Missing';
     payload.PolicyStatus = 'Not Checked';
-    const list = this.sp.web.lists.getByTitle(SPECS.expenses.title);
-    const result = await list.items.add(payload);
+    const result = await this.sp.web.lists.getByTitle(SPECS.expenses.title).items.add(payload);
     const created: { Id?: number; id?: number } = result;
-    const id = (created.Id !== undefined ? created.Id : created.id) as number;
-    // The parent carries the same ExpenseID text as its children. SharePoint only knows the ID after the add, so it is stamped right after.
-    try { await list.items.getById(id).update(expenseKey(id)); } catch (e) { if (!isMissingKeyColumn(e)) { throw e; } }
-    return id;
+    return (created.Id !== undefined ? created.Id : created.id) as number;
   }
 
   /** Edits an expense's own fields; only the owner, and only while Draft or Returned for Changes. */
@@ -245,5 +241,14 @@ export class ExpenseService {
    */
   public async _applyWorkflowFields(id: number, fields: IWorkflowFields): Promise<void> {
     await this.sp.web.lists.getByTitle(SPECS.expenses.title).items.getById(id).update(workflowPayload(fields));
+    // The number is assigned at submit: copy it into ExpenseID on this row and on the rows written while it was a draft.
+    if (fields.expenseNumber) { await stampExpenseKey(this.sp, id, fields.expenseNumber); }
+  }
+
+  /** Resolves what a link carries (a plain id, or an expense number such as EXP-2026-0018) to an id. No access check here: the caller loads it through getById. */
+  public async idForKey(token: string): Promise<number | undefined> {
+    if (/^\d+$/.test(token)) { return parseInt(token, 10); }
+    const rows: Array<{ Id: number }> = await this.sp.web.lists.getByTitle(SPECS.expenses.title).items.select('Id').filter("ExpenseNumber eq '" + token.replace(/'/g, "''") + "'").top(1)();
+    return rows.length > 0 ? rows[0].Id : undefined;
   }
 }

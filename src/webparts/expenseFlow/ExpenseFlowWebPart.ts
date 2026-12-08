@@ -45,7 +45,7 @@ export default class ExpenseFlowWebPart extends BaseClientSideWebPart<IExpenseFl
         isEditMode: this.displayMode === DisplayMode.Edit,
         services: this._services,
         companyName: this.properties.companyName || DEFAULT_COMPANY,
-        deepLinkExpenseId: readDeepLink(window.location.search),
+        deepLink: readDeepLink(window.location.search),
         onDeepLinkClosed: clearDeepLink
       }
     );

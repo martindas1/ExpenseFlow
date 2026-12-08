@@ -1,4 +1,6 @@
+import { SPFI } from '@pnp/sp';
 import { IAccess } from '../models/types';
+import { repairExpenseKeys } from './expenseKey';
 import { can } from '../core/permissions';
 import { classifyAutomation, planReminders } from '../core/automation';
 import { AutomationService } from './AdminServices';
@@ -11,6 +13,8 @@ export interface IRunReport {
   routed: number;
   routeFailures: Array<{ expenseId: number; reason: string }>;
   remindersSent: number;
+  /** ExpenseID values corrected to the expense number. */
+  idsFixed: number;
   skippedRules: Array<{ title: string; note: string }>;
   warnings: string[];
 }
@@ -26,7 +30,7 @@ const LOOKBACK_DAYS = 14;
 export class AutomationRunner {
   public constructor(
     private expenses: ExpenseService, private automations: AutomationService,
-    private notifications: NotificationService, private submission: SubmissionService
+    private notifications: NotificationService, private submission: SubmissionService, private sp: SPFI
   ) {}
 
   public async run(access: IAccess, money: (n: number) => string): Promise<IRunReport> {
@@ -34,7 +38,7 @@ export class AutomationRunner {
       throw new AccessDeniedError('Only an Administrator can run automations.');
     }
     const now = new Date();
-    const report: IRunReport = { ranAt: now.toISOString(), routed: 0, routeFailures: [], remindersSent: 0, skippedRules: [], warnings: [] };
+    const report: IRunReport = { ranAt: now.toISOString(), routed: 0, routeFailures: [], remindersSent: 0, idsFixed: 0, skippedRules: [], warnings: [] };
 
     const [all, rules] = await Promise.all([this.expenses.listVisible(access, { lite: true }), this.automations.list(true)]);
 
@@ -67,6 +71,15 @@ export class AutomationRunner {
       }
     } catch {
       report.warnings.push('Reminders could not be checked.');
+    }
+
+    // 3. ExpenseID text = the expense number on every list (rows from before numbers were used, or before the column existed).
+    try {
+      const repair = await repairExpenseKeys(this.sp, 200);
+      report.idsFixed += repair.fixed;
+      if (repair.missingColumn.length > 0) { report.warnings.push('No ExpenseID column on: ' + repair.missingColumn.join(', ') + '.'); }
+    } catch {
+      report.warnings.push('ExpenseID values could not be checked.');
     }
     return report;
   }
