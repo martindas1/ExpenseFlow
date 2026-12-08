@@ -200,7 +200,7 @@ export class AiSuggestionService {
   public async record(expenseId: number, action: AiAdvisoryAction, draft: IAiSuggestionDraft): Promise<void> {
     assertAiAllowed('AI', action);
     const list = this.sp.web.lists.getByTitle(SPECS.aiSuggestions.title);
-    await saveWithExpenseKey({
+    await saveWithExpenseKey(this.sp, {
       Title: draft.type + ' suggestion', ExpenseId: expenseId, SuggestionType: draft.type,
       SuggestedValue: draft.suggestedValue, Confidence: draft.confidence, Decision: 'Pending'
     }, expenseId, (d) => list.items.add(d));

@@ -51,7 +51,7 @@ export const DeepLinkDialog: React.FC<IDeepLinkDialogProps> = ({ expenseId, onCl
 
   const openFull = (): void => { onClose(); navigate('details', expenseId); };
   const copyLink = (): void => {
-    const link = buildDeepLink(window.location.href, expenseId);
+    const link = buildDeepLink(window.location.href, e && e.expenseNumber ? e.expenseNumber : expenseId);
     const done = (): void => toast.show('Link copied.');
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link).then(done, () => toast.show(link)); } else { toast.show(link); }
   };
@@ -97,10 +97,17 @@ export const DeepLinkDialog: React.FC<IDeepLinkDialogProps> = ({ expenseId, onCl
 };
 
 /** Mounted once under the providers: opens the popup for the id in the address, after roles are known, and closes it by dropping the id. */
-export const DeepLinkHost: React.FC<{ expenseId?: number; onClosed?: () => void }> = ({ expenseId, onClosed }) => {
+export const DeepLinkHost: React.FC<{ deepLink?: string; onClosed?: () => void }> = ({ deepLink, onClosed }) => {
+  const services = useServices();
   const { loading } = useRole();
-  const [openId, setOpenId] = React.useState<number | undefined>(expenseId);
-  React.useEffect(() => { if (expenseId !== undefined) { setOpenId(expenseId); } }, [expenseId]);
+  const [openId, setOpenId] = React.useState<number | undefined>(undefined);
+  const handled = React.useRef<string | undefined>(undefined);
+  React.useEffect(() => {
+    if (!deepLink || loading || handled.current === deepLink) { return; }
+    handled.current = deepLink;
+    // 0 = no such expense: the popup then says "not found", the same as for one the person may not see.
+    services.expenses.idForKey(deepLink).then((id) => setOpenId(id === undefined ? 0 : id), () => setOpenId(0));
+  }, [deepLink, loading, services]);
   if (openId === undefined || loading) { return null; }
   return <DeepLinkDialog expenseId={openId} onClose={() => { setOpenId(undefined); if (onClosed) { onClosed(); } }} />;
 };
